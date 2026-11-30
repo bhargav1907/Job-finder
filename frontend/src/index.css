@@ -693,13 +693,70 @@ details[open] > .candidate-refine-summary svg {
 }
 
 .case-file {
-  max-width: 46rem;
+  max-width: 68ch;
+  animation: case-in 200ms var(--ease-out) both;
+}
+
+@keyframes case-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .case-heading {
-  font-size: 11px;
+  font-family: var(--font-data);
+  font-variation-settings: 'MONO' 1;
+  font-size: 12px;
   font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--color-muted);
+}
+
+.case-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 24px 0 0;
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.case-facts > div {
+  min-width: 0;
+  padding: 16px 16px 16px 0;
+}
+
+.case-facts > div:not(:first-child) {
+  padding-left: 16px;
+}
+
+.case-facts dt {
+  font-family: var(--font-data);
+  font-variation-settings: 'MONO' 1;
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--color-faint);
+}
+
+.case-facts dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+
+@media (max-width: 1023px) {
+  .case-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .case-ledger > div {
@@ -736,43 +793,78 @@ details[open] > .candidate-refine-summary svg {
   content: '';
   position: absolute;
   left: 0;
-  top: 0.62em;
-  width: 7px;
-  height: 1px;
+  top: 0.55em;
+  width: 3px;
+  height: 3px;
   background: var(--color-accent);
 }
 
 .fit-seal {
   position: relative;
-  display: flex;
+  display: grid;
   flex: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid var(--color-accent);
-  border-radius: 50%;
+  place-items: center;
   color: var(--color-accent-strong);
-  transform: rotate(-6deg);
-  animation: seal-press 280ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
 
-.fit-seal::after {
+.fit-seal::before {
   content: '';
   position: absolute;
-  inset: 4px;
-  border: 1px solid var(--color-accent);
+  inset: 8%;
   border-radius: 50%;
-  opacity: 0.7;
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+}
+
+.fit-seal svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.fit-seal-track,
+.fit-seal-arc {
+  fill: none;
+}
+
+.fit-seal-track {
+  stroke: var(--color-line);
+  stroke-width: 1;
+}
+
+.fit-seal-arc {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: var(--seal-circumference);
+  stroke-dashoffset: var(--seal-offset);
+  animation: seal-draw 360ms var(--ease-out) both;
+}
+
+@keyframes seal-draw {
+  from {
+    stroke-dashoffset: var(--seal-circumference);
+  }
 }
 
 .fit-seal-lg {
-  width: 86px;
-  height: 86px;
+  width: 92px;
+  height: 92px;
 }
 
 .fit-seal-sm {
   width: 54px;
   height: 54px;
+}
+
+.fit-seal-core {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
 }
 
 .fit-seal-score {
@@ -782,7 +874,7 @@ details[open] > .candidate-refine-summary svg {
 }
 
 .fit-seal-lg .fit-seal-score {
-  font-size: 30px;
+  font-size: 28px;
 }
 
 .fit-seal-sm .fit-seal-score {
@@ -790,26 +882,40 @@ details[open] > .candidate-refine-summary svg {
 }
 
 .fit-seal-label {
-  margin-top: 2px;
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-style: italic;
+  margin-top: 3px;
+  font-family: var(--font-data);
+  font-variation-settings: 'MONO' 1;
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   line-height: 1;
+  color: var(--color-faint);
 }
 
 .fit-seal-sm .fit-seal-label {
-  font-size: 10px;
+  margin-top: 1px;
+  font-size: 7px;
 }
 
-@keyframes seal-press {
-  from {
-    opacity: 0;
-    transform: rotate(-6deg) scale(1.16);
+@media (max-width: 1023px) {
+  .fit-seal-lg {
+    width: 80px;
+    height: 80px;
   }
 
-  to {
-    opacity: 1;
-    transform: rotate(-6deg) scale(1);
+  .fit-seal-lg .fit-seal-score {
+    font-size: 25px;
+  }
+}
+
+@media (max-width: 767px) {
+  .fit-seal-lg {
+    width: 76px;
+    height: 76px;
+  }
+
+  .fit-seal-lg .fit-seal-score {
+    font-size: 24px;
   }
 }
 

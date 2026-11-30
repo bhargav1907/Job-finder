@@ -245,19 +245,25 @@ export function App() {
               </section>
 
               <section
-                className={`case-pane px-5 py-6${
+                className={`case-pane p-4 md:p-6 lg:px-6 lg:py-8${
                   !isWide && !selectedItem ? ' hidden' : ''
                 }`}
               >
                 {selectedItem ? (
                   <JobDetail
+                    key={selectedItem.job.id}
                     item={selectedItem}
                     onBack={!isWide ? backToShortlist : undefined}
                   />
                 ) : (
-                  <p className="text-[13px] text-faint">
-                    Select a role from the shortlist.
-                  </p>
+                  <div className="pt-2">
+                    <p className="font-display text-[24px] leading-tight text-muted">
+                      Select a role
+                    </p>
+                    <p className="mt-2 text-[13px] text-faint">
+                      Choose an opening from the shortlist to see why it fits.
+                    </p>
+                  </div>
                 )}
               </section>
             </div>
