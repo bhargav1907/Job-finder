@@ -112,7 +112,7 @@ export function FilterPanel({
             type="checkbox"
             checked={filters.remote}
             onChange={(event) => update({ remote: event.target.checked })}
-            style={{ accentColor: 'var(--color-brass)' }}
+            style={{ accentColor: 'var(--color-accent)' }}
           />
           Remote only
         </label>

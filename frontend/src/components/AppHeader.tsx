@@ -22,7 +22,7 @@ export function AppHeader({
         className="flex min-w-0 items-center gap-2.5 text-ink no-underline"
         aria-label="FLA Placement Office home"
       >
-        <FolderMark className="h-7 w-7 shrink-0 text-brass-strong" />
+        <FolderMark className="h-7 w-7 shrink-0 text-accent-strong" />
         <span className="font-display text-[19px] leading-none tracking-[-0.01em]">
           FLA <span className="hidden text-muted sm:inline">Placement Office</span>
         </span>
@@ -33,7 +33,7 @@ export function AppHeader({
           className="inline-flex items-center gap-1.5 text-[11px] text-muted"
           title="Seed listings from data/seed_jobs.json. Not live postings."
         >
-          <span aria-hidden="true" className="h-1.5 w-1.5 bg-rust" />
+          <span aria-hidden="true" className="h-1.5 w-1.5 bg-danger" />
           Demo<span className="hidden sm:inline"> data</span>
         </span>
 

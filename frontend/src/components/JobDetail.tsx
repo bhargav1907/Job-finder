@@ -140,7 +140,7 @@ export function JobDetail({ item, onBack }: JobDetailProps) {
         href={job.url}
         target="_blank"
         rel="noreferrer"
-        className="mt-7 inline-flex items-center gap-1.5 border border-brass px-3 py-1.5 text-[12px] transition-colors hover:bg-brass hover:text-desk"
+        className="mt-7 inline-flex items-center gap-1.5 border border-accent px-3 py-1.5 text-[12px] transition-colors hover:bg-accent hover:text-desk"
       >
         Open original posting
         <ExternalIcon className="h-3.5 w-3.5" />

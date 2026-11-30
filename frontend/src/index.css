@@ -4,39 +4,40 @@
 @import '@fontsource-variable/recursive/full.css';
 
 @theme {
-  --color-desk: #14201b;
-  --color-raised: #1b2a23;
-  --color-sunken: #0f1814;
-  --color-line: #2e3d34;
-  --color-line-strong: #45574a;
-  --color-ink: #e8e0cb;
-  --color-muted: #9da896;
-  --color-faint: #899681;
-  --color-brass: #c9a55c;
-  --color-brass-strong: #e2c079;
-  --color-rust: #c46f4e;
-  --color-ok: #8fae82;
+  --color-desk: #0b0e12;
+  --color-raised: #11151b;
+  --color-sunken: #080a0e;
+  --color-line: #222a35;
+  --color-line-strong: #3a4454;
+  --color-ink: #e9edf2;
+  --color-muted: #a5afbc;
+  --color-faint: #75808f;
+  --color-accent: #7c9bff;
+  --color-accent-strong: #a9c0ff;
+  --color-danger: #ff8f80;
+  --color-success: #7ed0a8;
 
   --font-display: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
   --font-ui: 'Recursive Variable', ui-sans-serif, system-ui, sans-serif;
   --font-data: 'Recursive Variable', ui-monospace, SFMono-Regular, monospace;
 
-  --radius-file: 3px;
+  --radius-file: 2px;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 [data-theme='light'] {
-  --color-desk: #f2ebdc;
-  --color-raised: #fbf6ea;
-  --color-sunken: #e7decb;
-  --color-line: #d2c6ac;
-  --color-line-strong: #b5a78a;
-  --color-ink: #1c231e;
-  --color-muted: #4f594a;
-  --color-faint: #5a6453;
-  --color-brass: #8a671f;
-  --color-brass-strong: #6f5215;
-  --color-rust: #9e4b30;
-  --color-ok: #4d6a42;
+  --color-desk: #f5f7fa;
+  --color-raised: #ffffff;
+  --color-sunken: #edf0f4;
+  --color-line: #dce1e8;
+  --color-line-strong: #b8c1cd;
+  --color-ink: #0e1520;
+  --color-muted: #4e5b6b;
+  --color-faint: #5f6a78;
+  --color-accent: #2f5bd8;
+  --color-accent-strong: #1f44b4;
+  --color-danger: #a93a2e;
+  --color-success: #2e6b4b;
 }
 
 :root {
@@ -73,9 +74,13 @@ body {
   background: var(--color-desk);
   color: var(--color-ink);
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 0.9375rem;
   line-height: 1.5;
   font-variation-settings: 'MONO' 0, 'CASL' 0, 'CRSV' 0;
+}
+
+.font-data {
+  font-variation-settings: 'MONO' 1, 'CASL' 0, 'CRSV' 0;
 }
 
 body::before {
@@ -84,14 +89,14 @@ body::before {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.04;
+  opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");
   mix-blend-mode: soft-light;
 }
 
 [data-theme='light'] body::before {
   mix-blend-mode: multiply;
-  opacity: 0.035;
+  opacity: 0.025;
 }
 
 #root {
@@ -112,17 +117,17 @@ button {
 }
 
 a {
-  color: var(--color-brass-strong);
+  color: var(--color-accent-strong);
   text-underline-offset: 3px;
 }
 
 ::selection {
-  background: var(--color-brass);
+  background: var(--color-accent);
   color: var(--color-desk);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-brass-strong);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -161,12 +166,12 @@ a {
 }
 
 .upload-folder.is-dragging {
-  border-color: var(--color-brass-strong);
+  border-color: var(--color-accent-strong);
   background: var(--color-sunken);
 }
 
 .upload-folder.is-dragging::before {
-  border-color: var(--color-brass-strong);
+  border-color: var(--color-accent-strong);
   background: var(--color-sunken);
 }
 
@@ -174,9 +179,9 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  border: 1px solid var(--color-brass);
+  border: 1px solid var(--color-accent);
   padding: 0.55rem 0.9rem;
-  color: var(--color-brass-strong);
+  color: var(--color-accent-strong);
   font-size: 13px;
   cursor: pointer;
   transition:
@@ -185,7 +190,7 @@ a {
 }
 
 .upload-button:hover {
-  background: var(--color-brass);
+  background: var(--color-accent);
   color: var(--color-desk);
 }
 
@@ -284,9 +289,9 @@ details[open] > .candidate-refine-summary svg {
 }
 
 .filter-input:focus-visible {
-  outline: 2px solid var(--color-brass-strong);
+  outline: 2px solid var(--color-accent-strong);
   outline-offset: 2px;
-  border-bottom-color: var(--color-brass-strong);
+  border-bottom-color: var(--color-accent-strong);
 }
 
 .filter-select {
@@ -339,7 +344,7 @@ details[open] > .candidate-refine-summary svg {
 }
 
 .job-row.is-selected {
-  border-left-color: var(--color-brass);
+  border-left-color: var(--color-accent);
   background: var(--color-raised);
 }
 
@@ -359,7 +364,7 @@ details[open] > .candidate-refine-summary svg {
 .job-row-score {
   font-family: var(--font-data);
   font-size: 13px;
-  color: var(--color-brass-strong);
+  color: var(--color-accent-strong);
 }
 
 .job-row-title {
@@ -427,7 +432,7 @@ details[open] > .candidate-refine-summary svg {
   display: block;
   width: 35%;
   height: 100%;
-  background: var(--color-brass);
+  background: var(--color-accent);
   animation: progress-slide 1.4s ease-in-out infinite;
 }
 
@@ -487,7 +492,7 @@ details[open] > .candidate-refine-summary svg {
   top: 0.62em;
   width: 7px;
   height: 1px;
-  background: var(--color-brass);
+  background: var(--color-accent);
 }
 
 .fit-seal {
@@ -497,9 +502,9 @@ details[open] > .candidate-refine-summary svg {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--color-brass);
+  border: 2px solid var(--color-accent);
   border-radius: 50%;
-  color: var(--color-brass-strong);
+  color: var(--color-accent-strong);
   transform: rotate(-6deg);
   animation: seal-press 280ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
@@ -508,7 +513,7 @@ details[open] > .candidate-refine-summary svg {
   content: '';
   position: absolute;
   inset: 4px;
-  border: 1px solid var(--color-brass);
+  border: 1px solid var(--color-accent);
   border-radius: 50%;
   opacity: 0.7;
 }

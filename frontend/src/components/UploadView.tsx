@@ -115,7 +115,7 @@ export function UploadView({ onUploaded, corpusIsEmpty }: UploadViewProps) {
         onDrop={onDrop}
       >
         <div className="flex flex-col items-start gap-5 p-6 sm:p-8">
-          <FileIcon className="h-8 w-8 text-brass-strong" />
+          <FileIcon className="h-8 w-8 text-accent-strong" />
           <div>
             <p className="font-display text-2xl leading-tight">
               {status === 'uploading'

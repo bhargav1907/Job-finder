@@ -112,14 +112,14 @@ export function JobList({
 
   if (error) {
     return (
-      <div className="mt-4 border-l-2 border-rust pl-4">
-        <p role="alert" className="text-[13px] text-rust">
+      <div className="mt-4 border-l-2 border-danger pl-4">
+        <p role="alert" className="text-[13px] text-danger">
           {error}
         </p>
         <button
           type="button"
           onClick={onRetry}
-          className="mt-3 border border-line-strong px-3 py-1.5 text-[12px] text-ink transition-colors hover:border-brass hover:text-brass-strong"
+          className="mt-3 border border-line-strong px-3 py-1.5 text-[12px] text-ink transition-colors hover:border-accent hover:text-accent-strong"
         >
           Retry
         </button>
@@ -141,7 +141,7 @@ export function JobList({
             <button
               type="button"
               onClick={onClearFilters}
-              className="mt-4 border border-brass px-3 py-1.5 text-[12px] text-brass-strong transition-colors hover:bg-brass hover:text-desk"
+              className="mt-4 border border-accent px-3 py-1.5 text-[12px] text-accent-strong transition-colors hover:bg-accent hover:text-desk"
             >
               Clear filters
             </button>

@@ -10,9 +10,9 @@ interface StatusNoteProps {
 }
 
 const TONES: Record<Tone, string> = {
-  info: 'border-brass text-brass-strong',
-  error: 'border-rust text-rust',
-  success: 'border-ok text-ok',
+  info: 'border-l-accent text-accent-strong',
+  error: 'border-l-danger text-danger',
+  success: 'border-l-success text-success',
 }
 
 export function StatusNote({
@@ -24,7 +24,7 @@ export function StatusNote({
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`border-l-2 bg-raised px-4 py-3 ${TONES[tone]}`}
+      className={`border border-line border-l-2 bg-transparent px-4 py-3 ${TONES[tone]}`}
     >
       <p className="font-display text-lg leading-tight">{title}</p>
       {children ? (

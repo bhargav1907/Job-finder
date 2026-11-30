@@ -268,7 +268,7 @@ export function App() {
 
               {resumeQuery.isError &&
               !(resumeQuery.error instanceof ApiError) ? (
-                <p role="alert" className="text-rust">
+                <p role="alert" className="text-danger">
                   Could not open your candidate file. Please retry.
                 </p>
               ) : null}
@@ -276,7 +276,7 @@ export function App() {
               {resumeQuery.isError &&
               resumeQuery.error instanceof ApiError &&
               resumeQuery.error.status !== 404 ? (
-                <p role="alert" className="text-rust">
+                <p role="alert" className="text-danger">
                   {resumeQuery.error.detail}
                 </p>
               ) : null}
@@ -289,7 +289,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => resumeQuery.refetch()}
-                  className="mt-3 border border-line-strong px-3 py-1.5 text-[12px] text-ink transition-colors hover:border-brass hover:text-brass-strong"
+                  className="mt-3 border border-line-strong px-3 py-1.5 text-[12px] text-ink transition-colors hover:border-accent hover:text-accent-strong"
                 >
                   Retry
                 </button>
