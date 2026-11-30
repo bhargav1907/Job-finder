@@ -2,7 +2,6 @@ import { formatYears } from '../lib/format'
 import type { FilterState } from '../lib/filters'
 import type { Resume } from '../types'
 import { FilterPanel } from './FilterPanel'
-import { FileIcon } from './icons'
 
 interface CandidateRailProps {
   resume: Resume
@@ -28,33 +27,32 @@ export function CandidateRail({
   const hiddenSkills = skills.length - visibleSkills.length
 
   return (
-    <aside className="candidate-rail border-r border-line bg-sunken p-5">
-      <p className="flex items-center gap-1.5 text-[11px] text-faint">
-        <FileIcon className="h-3.5 w-3.5" />
+    <aside className="candidate-rail border-r border-line bg-sunken px-5 py-6">
+      <p className="font-data text-[10.5px] tracking-[0.04em] text-faint">
         Candidate file
       </p>
 
-      <h2 className="mt-3 font-display text-[28px] leading-[1.05] tracking-[-0.01em]">
+      <h2 className="mt-3 font-display text-[24px] leading-[1.05] tracking-[-0.015em]">
         {profile.name}
       </h2>
 
       <dl className="mt-4 space-y-1.5 text-[12px]">
         <div className="flex justify-between gap-3">
-          <dt className="text-faint">Experience</dt>
+          <dt className="font-data text-[10.5px] text-faint">Experience</dt>
           <dd>{formatYears(profile.total_years_experience)}</dd>
         </div>
         <div className="flex justify-between gap-3">
-          <dt className="text-faint">Location</dt>
+          <dt className="font-data text-[10.5px] text-faint">Location</dt>
           <dd className="text-right">{profile.location || 'Not stated'}</dd>
         </div>
         <div className="flex justify-between gap-3">
-          <dt className="text-faint">Level</dt>
+          <dt className="font-data text-[10.5px] text-faint">Level</dt>
           <dd className="capitalize">{profile.seniority}</dd>
         </div>
       </dl>
 
       <section className="mt-5 border-t border-line pt-4">
-        <h3 className="text-[11px] text-faint">Skills</h3>
+        <h3 className="font-data text-[10.5px] text-faint">Skills</h3>
         {visibleSkills.length > 0 ? (
           <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5">
             {visibleSkills.map((skill) => (
@@ -78,14 +76,14 @@ export function CandidateRail({
 
       {profile.target_roles.length > 0 ? (
         <section className="mt-5 border-t border-line pt-4">
-          <h3 className="text-[11px] text-faint">Target roles</h3>
+          <h3 className="font-data text-[10.5px] text-faint">Target roles</h3>
           <p className="mt-2 text-[12px] text-muted">
             {profile.target_roles.join(', ')}
           </p>
         </section>
       ) : null}
 
-      <p className="mt-5 text-[11px] text-faint">
+      <p className="mt-5 font-data text-[10.5px] text-faint">
         Parsed by {resume.parse_model}
       </p>
 

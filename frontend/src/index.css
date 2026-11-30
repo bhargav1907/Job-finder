@@ -325,8 +325,15 @@ a {
 .candidate-refine-summary {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
   list-style: none;
+  cursor: pointer;
+}
+
+.candidate-refine-summary:hover {
+  color: var(--color-ink);
 }
 
 .candidate-refine-summary::-webkit-details-marker {
@@ -334,7 +341,7 @@ a {
 }
 
 .candidate-refine-summary svg {
-  transition: transform 120ms ease;
+  transition: transform 140ms var(--ease-out);
 }
 
 details[open] > .candidate-refine-summary svg {
@@ -385,26 +392,41 @@ details[open] > .candidate-refine-summary svg {
   }
 }
 
+.filter-fields {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.filter-fields-strip {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+}
+
 .filter-field {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 6px;
 }
 
 .filter-field > label {
-  font-size: 11px;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
   color: var(--color-faint);
 }
 
 .filter-input {
   width: 100%;
-  border: 0;
-  border-bottom: 1px solid var(--color-line);
-  border-radius: 0;
+  height: 38px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 2px;
   background: transparent;
-  padding: 0.35rem 0;
+  padding: 0 10px;
   font-size: 13px;
   color: var(--color-ink);
+  transition:
+    border-color 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out);
 }
 
 .filter-input::placeholder {
@@ -413,18 +435,18 @@ details[open] > .candidate-refine-summary svg {
 }
 
 .filter-input:hover {
-  border-bottom-color: var(--color-line-strong);
+  border-color: var(--color-muted);
 }
 
 .filter-input:focus-visible {
-  outline: 2px solid var(--color-accent-strong);
-  outline-offset: 2px;
-  border-bottom-color: var(--color-accent-strong);
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 
 .filter-select {
   appearance: none;
-  padding-right: 1.25rem;
+  padding-right: 28px;
 }
 
 .filter-select-wrap {
@@ -433,22 +455,46 @@ details[open] > .candidate-refine-summary svg {
 
 .filter-select-wrap > svg {
   position: absolute;
-  right: 0;
-  bottom: 0.45rem;
+  top: 50%;
+  right: 10px;
   width: 14px;
   height: 14px;
   color: var(--color-faint);
   pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.filter-field .relative .filter-input {
+  padding-right: 38px;
 }
 
 .filter-suffix {
   position: absolute;
-  right: 0;
-  bottom: 0.42rem;
+  top: 50%;
+  right: 10px;
   font-size: 10px;
   letter-spacing: 0.04em;
   color: var(--color-faint);
   pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.filter-fields-strip .filter-check {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 767px) {
+  .filter-fields-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-input {
+    height: 44px;
+  }
+
+  .filter-check {
+    min-height: 44px;
+  }
 }
 
 .job-row {
