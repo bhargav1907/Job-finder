@@ -1,6 +1,7 @@
 # Frontend Redesign — "Quiet Signal"
 
-Direction C (editorial rethink): simple, elegant, futuristic. Status: awaiting approval.
+Direction C (editorial rethink): simple, elegant, futuristic. Status: approved
+2026-11-30; implementation in progress.
 
 ## Intent
 
@@ -154,8 +155,8 @@ than ship below 4.5:1.
 ### Shell
 
 - 56px sticky header, `desk` background, 1px bottom hairline, no blur.
-- Wordmark: small mono "FLA" + Newsreader "Placement Office"; minimal ring/dot mark in
-  accent instead of the folder glyph. Keep the existing `aria-label`.
+- Wordmark: 22px ring/dot mark in accent; mono "FLA" at 12px; Newsreader "Placement
+  Office" at 21px. Keep the existing `aria-label`.
 - Right: demo badge (6px hollow ring in `muted` + "Demo data", visible at every width;
   the signal accent is reserved for live/actionable things), theme segmented control
   (keep `aria-pressed` and labels), "Replace resume" text button.
