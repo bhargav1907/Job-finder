@@ -85,7 +85,7 @@ test('upload state', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto('/')
   await expect(
-    page.getByRole('heading', { name: 'Open your candidate file' }),
+    page.getByRole('heading', { name: 'Find the work that fits.' }),
   ).toBeVisible()
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
 

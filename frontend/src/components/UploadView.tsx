@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent } from 'react'
 import { ApiError, uploadResume } from '../api'
 import type { Resume } from '../types'
-import { FileIcon, UploadIcon } from './icons'
+import { UploadIcon } from './icons'
 import { StatusNote } from './StatusNote'
 
 const MAX_BYTES = 5 * 1024 * 1024
@@ -93,37 +93,47 @@ export function UploadView({ onUploaded, corpusIsEmpty }: UploadViewProps) {
     if (file) void handleFile(file)
   }
 
-  return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-10 sm:justify-center sm:px-6 sm:py-14">
-      <header className="max-w-xl">
-        <h1 className="font-display text-4xl leading-[1.05] tracking-[-0.02em] sm:text-5xl">
-          Open your candidate file
-        </h1>
-        <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted">
-          Drop a resume and the placement office will rank the openings that
-          fit you, with the reasons why and the skills to build next.
-        </p>
-      </header>
+  const dropLabel =
+    status === 'uploading'
+      ? 'Reading your resume'
+      : dragActive
+        ? 'Release to read'
+        : 'Drop a resume here'
 
-      <div
-        className={`upload-folder mt-12 ${dragActive ? 'is-dragging' : ''}`}
-        onDragOver={(event) => {
-          event.preventDefault()
-          setDragActive(true)
-        }}
-        onDragLeave={() => setDragActive(false)}
-        onDrop={onDrop}
-      >
-        <div className="flex flex-col items-start gap-5 p-6 sm:p-8">
-          <FileIcon className="h-8 w-8 text-accent-strong" />
+  return (
+    <div className="upload-screen">
+      <div className="upload-copy">
+        <p className="upload-eyebrow font-data">Resume intake</p>
+        <h1 className="upload-hero font-display">Find the work that fits.</h1>
+        <p className="upload-lede">
+          Drop a resume. The placement office ranks every opening against your
+          experience, skills, and pay expectations.
+        </p>
+      </div>
+
+      <div>
+        <div
+          className={`intake-plane ${dragActive ? 'is-dragging' : ''}`}
+          onDragOver={(event) => {
+            event.preventDefault()
+            setDragActive(true)
+          }}
+          onDragLeave={() => setDragActive(false)}
+          onDrop={onDrop}
+        >
+          <span aria-hidden="true" className="corner corner-tl" />
+          <span aria-hidden="true" className="corner corner-tr" />
+          <span aria-hidden="true" className="corner corner-bl" />
+          <span aria-hidden="true" className="corner corner-br" />
+
+          <UploadIcon className="upload-icon" />
           <div>
-            <p className="font-display text-2xl leading-tight">
-              {status === 'uploading'
-                ? 'Reading your resume'
-                : 'Drop a resume here'}
-            </p>
-            <p className="mt-1 text-[13px] text-muted">
-              PDF, DOCX, or TXT up to 5 MB.
+            <p className="upload-drop-title font-display">{dropLabel}</p>
+            <p className="upload-or">
+              or{' '}
+              <label htmlFor="resume-file" className="upload-choose">
+                choose a file
+              </label>
             </p>
           </div>
 
@@ -135,47 +145,46 @@ export function UploadView({ onUploaded, corpusIsEmpty }: UploadViewProps) {
             className="sr-only"
             onChange={onInputChange}
           />
-          <label htmlFor="resume-file" className="upload-button">
-            <UploadIcon className="h-4 w-4" />
-            Choose a file
-          </label>
 
-          <p className="text-[12px] text-faint">
+          <p className="upload-formats">
+            PDF, DOCX, or TXT, up to 5 MB.
+          </p>
+          <p className="upload-privacy">
             Parsed by the local model on this machine.
           </p>
         </div>
-      </div>
 
-      <div className="mt-5" aria-live="polite">
-        {status === 'uploading' ? (
-          <StatusNote tone="info" title="Reading your resume">
-            <p>
-              The local model is extracting experience and skills. This can
-              take up to a minute.
-            </p>
-            <p className="mt-2 font-data text-[11px] text-faint">
-              {fileName} · {elapsed}s elapsed
-            </p>
-          </StatusNote>
-        ) : null}
+        <div className="mt-5" aria-live="polite">
+          {status === 'uploading' ? (
+            <StatusNote tone="info" title="Reading your resume">
+              <p>
+                The local model is extracting experience and skills. This can
+                take up to a minute.
+              </p>
+              <p className="mt-2 font-data text-[11px] text-faint">
+                {fileName}, {elapsed}s elapsed
+              </p>
+            </StatusNote>
+          ) : null}
 
-        {status === 'error' ? (
-          <StatusNote tone="error" title="That file could not be opened">
-            <p>{message}</p>
-          </StatusNote>
-        ) : null}
-      </div>
-
-      {corpusIsEmpty ? (
-        <div className="mt-8">
-          <StatusNote tone="info" title="No openings loaded">
-            <p>The database is empty. Load the demo listings first:</p>
-            <code className="mt-2 block w-fit border border-line bg-sunken px-2 py-1 font-data text-[12px] text-ink">
-              python -m app.cli ingest
-            </code>
-          </StatusNote>
+          {status === 'error' ? (
+            <StatusNote tone="error" title="That file could not be opened">
+              <p>{message}</p>
+            </StatusNote>
+          ) : null}
         </div>
-      ) : null}
+
+        {corpusIsEmpty ? (
+          <div className="mt-8">
+            <StatusNote tone="info" title="No openings loaded">
+              <p>The database is empty. Load the demo listings first:</p>
+              <code className="mt-2 block w-fit border border-line bg-sunken px-2 py-1 font-data text-[12px] text-ink">
+                python -m app.cli ingest
+              </code>
+            </StatusNote>
+          </div>
+        ) : null}
+      </div>
     </div>
   )
 }
