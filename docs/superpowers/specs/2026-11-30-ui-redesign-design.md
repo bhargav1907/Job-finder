@@ -60,6 +60,11 @@ placement office would ship, not like a generated dashboard or a sci-fi mockup.
   is a recommended follow-up, not part of this visual-only pass.
 - The detail title uses display-l (32px); display-m (24px) is for the upload panel and
   empty-state headlines. This keeps the detail heading dominant.
+- Mockup pass (2026-11-30) confirmed the direction and fixed three responsive details:
+  the 4-column detail ledger wraps pay at 768, so the ledger is 2 columns below 1024;
+  the detail title and seal step down to 30/80 at 768–1023 and 28/76 below 768; rows
+  use 10×10 padding to land at 68–76. The strip meta and upload formats use commas, not
+  middle dots (an anti-goal). Mobile touch targets are 44px.
 
 ## Approaches considered
 
@@ -103,11 +108,12 @@ change): `brass → accent`, `brass-strong → accent-strong`, `rust → danger`
 | `danger`        | `#FF8F80` | `#A93A2E` | errors                                |
 | `success`       | `#7ED0A8` | `#2E6B4B` | positive status                       |
 
-No gradients as decoration. The only tinted surface is the selected row
-(`color-mix(in srgb, var(--color-accent) 7%, var(--color-raised))`) and the focus ring
-(`color-mix(... 18%, transparent)`). Contrast is verified with a script: every text pair is
-≥4.5:1 on `desk`, `raised`, and `sunken` in both themes (lowest: light `faint` on
-`sunken`, 4.81:1). If a later value changes, adjust it rather than ship below 4.5:1.
+No gradients as decoration. The only tinted surfaces are the selected row
+(`color-mix(in srgb, var(--color-accent) 7%, var(--color-raised))`), the focus ring
+(`color-mix(... 18%, transparent)`), and the seal halo (8% accent). Contrast is verified
+with a script: every text pair is ≥4.5:1 on `desk`, `raised`, and `sunken` in both themes
+(lowest: light `faint` on `sunken`, 4.81:1). If a later value changes, adjust it rather
+than ship below 4.5:1.
 
 ### Typography
 
@@ -117,14 +123,14 @@ No gradients as decoration. The only tinted surface is the selected row
   counts, timestamps, field labels.
 - Scale: display-xl `clamp(2.25rem, 5vw, 3.5rem)/1.02`, tracking `-0.025em`;
   display-l `2rem/1.08`, `-0.02em`; display-m `1.5rem/1.15`, `-0.015em`;
-  body `0.9375rem/1.6`; small `0.8125rem/1.5`; micro `0.71875rem/1.4`, `0.01em`.
+  body `0.9375rem/1.5`; prose `1.65`; small `0.8125rem/1.5`; micro `0.71875rem/1.4`, `0.01em`.
 - Measure ≤ 68ch for prose. Sentence case everywhere; no ALL-CAPS labels.
 - One family for display and one for UI/data; no third face.
 
 ### Space, layout, shape
 
 - 4px base. Steps: 4, 8, 12, 16, 24, 32, 48, 64. Pane padding 24; section gap 32;
-  field gap 16; row padding 14×16; header 56.
+  field gap 16; row padding 10×10 (68–76px rows); header 56.
 - Radii: 2px for controls/chips, 3px for the seal ring. Rows are square, separated by
   hairlines. No drop shadows; borders do the work.
 - Texture: keep the existing subtle noise overlay at 3% (dark) / 2.5% (light). Nothing
@@ -135,8 +141,8 @@ No gradients as decoration. The only tinted surface is the selected row
 - Tokens: `--ease-out: cubic-bezier(0.22, 0.61, 0.36, 1)`; durations 140ms (micro),
   180ms (UI), 220ms (panels), 360ms (seal).
 - First result set: rows rise 6px + fade, 24ms stagger, first 8 rows only.
-- Row hover: raised background + inset 2px accent bar, 140ms. Press: background deepens.
-  Buttons press `scale(0.98)`.
+- Row hover: raised background, 140ms. Selected: 2px inset accent bar. Press:
+  background deepens. Buttons press `scale(0.98)`.
 - Detail content fades + slides 6px on job change, 200ms, keyed by job id.
 - Fit seal: ring stroke draws in 360ms on mount; the number is static (no count-up).
 - Progress: indeterminate 2px bar, 1.2s. Reduced motion: fill, no sweep.
@@ -166,7 +172,7 @@ No gradients as decoration. The only tinted surface is the selected row
 │ Find the work                 │  │  Drop a resume here               │  │
 │ that fits.                    │  │  or choose a file                 │  │
 │                               │  │                                   │  │
-│ Drop a resume. The placement  │  │  PDF, DOCX, or TXT · up to 5 MB   │  │
+│ Drop a resume. The placement  │  │  PDF, DOCX, or TXT, up to 5 MB.   │  │
 │ office ranks every opening    │  └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘    │
 │ against your experience,      │      corner ticks, 1px line           │
 │ skills, and pay expectations. │                                       │
@@ -176,9 +182,9 @@ No gradients as decoration. The only tinted surface is the selected row
 
 - Headline changes from "Open your candidate file" to "Find the work that fits." (copy
   change; tests updated deliberately, behavior unchanged).
-- Intake plane: `raised`, 1px `line-strong`, four 8px corner ticks, min-height 320,
-  content anchored left-middle. Drag state: accent border/ticks, `sunken` background,
-  label "Release to read".
+- Intake plane: `raised`, 1px `line-strong`, four 10px corner ticks, min-height 340
+  desktop / 280 below 1024, content anchored left-middle. Drag state: accent border/
+  ticks, `sunken` background, label "Release to read".
 - Uploading: filename (mono) + elapsed + indeterminate hairline; status note below.
 - Corpus-empty and error states use the same note pattern.
 
@@ -205,27 +211,29 @@ No gradients as decoration. The only tinted surface is the selected row
 - "Refine" at 15px/500; micro field labels; 38px inputs, transparent background,
   1px `line-strong`, accent border + soft ring on focus. Salary suffix "LPA" in mono.
   Remote stays a native checkbox restyled with `accent-color` (keeps tests and semantics).
-- List heading: micro eyebrow omitted; h1 "Shortlist for {first}" display-l; then
-  "{total} roles shown" in micro (existing aria-live text kept).
+- List heading: micro eyebrow "Ranked shortlist"; h1 "Shortlist for {first}" display-l;
+  then "{total} roles shown" in micro (existing aria-live text kept).
 - Group headers: 11.5px mono, ink, count in faint, strong hairline underneath.
 - Row: 44px mark column (rank micro faint above score mono ink), title 15px/500,
-  place 12.5 muted, pay mono 12, remote chip outlined 10.5 mono. Hairline between rows.
+  place 12 muted, pay mono 11.5, remote chip outlined 10.5 mono. Hairline between rows.
   Selected: raised tint + 2px inset accent bar. Hover: raised. Keyboard focus: ring.
 - Row heights 68–76px; no cards inside the list.
 
 ### Detail
 
 - Reading column ≤68ch, 32/24 padding. Header: company micro, title display-l (32px),
-  location 13 muted, 92px fit seal at right; strong hairline below.
-- Ledger: 4-column grid (2 on mobile), `dt` micro faint, `dd` 13 ink, border-y hairline,
-  16px vertical padding.
+  location 13 muted, 92px fit seal at right; strong hairline below. At 768–1023 the
+  detail pane is ~388px: title 30px, seal 80px, 24px padding. Below 768: title 28px,
+  seal 76px, 16px padding.
+- Ledger: 4-column grid at ≥1024, 2 columns below 1024 (the pane is ~388px at 768),
+  `dt` micro faint, `dd` 13 ink, border-y hairline, 16px vertical padding.
 - Section headings: 12px mono, muted, sentence case. "Why this fits" items with a 3px
   accent square marker; "What to build next" as outlined 2px-radius chips; matched
   skills as inline text; role details as a second ledger.
 - Apply action: outlined accent button, 36px, fills accent on hover with desk text.
 - Retrieval-only note: info status note, no fill.
 - Seal: 92px ring gauge, 1px track `line`, accent stroke proportional to score, score
-  mono 28, "fit" micro. One 10% accent halo. It is the page's only saturated element.
+  mono 28, "fit" micro. One 8% accent halo. It is the page's only saturated element.
 
 ### States
 
@@ -241,9 +249,11 @@ No gradients as decoration. The only tinted surface is the selected row
 - ≥1280: three panes (rail with dossier + filters, list, detail); sticky rail and list
   behavior preserved.
 - 768–1279: candidate strip + list + detail side by side, exactly as today. The detail
-  pane stays visible when a role is selected; no back control at this width.
+  pane stays visible when a role is selected; no back control at this width. At 768–1023
+  the detail uses the 2-column ledger and the smaller title/seal.
 - <768: stacked. Selecting a role hides the list and shows detail with the existing
-  "Back to shortlist" control; inputs 44px; header text labels hidden but demo badge
+  "Back to shortlist" control; inputs and primary actions 44px; back, strip Refine, and
+  theme buttons 44px; title 28px, seal 76px; header text labels hidden but demo badge
   text visible.
 - URL state, back/forward, list keyboard nav, and focus behavior are unchanged. Tablet
   and mobile pane logic is not modified.
@@ -256,7 +266,8 @@ No gradients as decoration. The only tinted surface is the selected row
 - Preserve `role="img"` + label on the seal, `aria-live` regions, `aria-pressed` on theme
   buttons, `aria-current` on the selected row, and semantic headings.
 - Reduced motion: no entrance, seal draw, shimmer, or progress sweep.
-- Mobile hit areas ≥44px. Score and status always have text, never color alone.
+- Mobile hit areas ≥44px (theme buttons, strip Refine, back, choose-a-file, inputs,
+  apply). Score and status always have text, never color alone.
 
 ## Verification
 
