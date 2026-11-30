@@ -194,9 +194,12 @@ export function App() {
                 }`}
                 aria-labelledby="shortlist-heading"
               >
+                <p className="font-data text-[10.5px] tracking-[0.04em] text-faint">
+                  Ranked shortlist
+                </p>
                 <h1
                   id="shortlist-heading"
-                  className="font-display text-2xl leading-tight"
+                  className="mt-2 font-display text-[32px] leading-[1.08] tracking-[-0.02em]"
                 >
                   Shortlist for {resume.profile.name.split(' ')[0]}
                 </h1>

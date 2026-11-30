@@ -136,6 +136,7 @@ a {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -350,7 +351,7 @@ details[open] > .candidate-refine-summary svg {
 
 .workspace {
   display: grid;
-  grid-template-columns: 268px 396px minmax(0, 1fr);
+  grid-template-columns: 272px 400px minmax(0, 1fr);
   align-items: start;
 }
 
@@ -498,54 +499,91 @@ details[open] > .candidate-refine-summary svg {
 }
 
 .job-row {
+  position: relative;
   display: grid;
-  grid-template-columns: 2.35rem minmax(0, 1fr) auto;
-  gap: 0.75rem;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 12px;
   width: 100%;
   border: 0;
-  border-left: 2px solid transparent;
   border-bottom: 1px solid var(--color-line);
   background: transparent;
-  padding: 0.75rem 0.5rem 0.75rem 0.7rem;
+  padding: 10px 8px 10px 10px;
   text-align: left;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
+  transition: background-color 140ms var(--ease-out);
+}
+
+.job-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: transparent;
+  transition: background-color 140ms var(--ease-out);
 }
 
 .job-row:hover {
-  background: color-mix(in srgb, var(--color-raised) 65%, transparent);
+  background: var(--color-raised);
+}
+
+.job-row:active {
+  background: color-mix(in srgb, var(--color-raised) 72%, var(--color-desk));
 }
 
 .job-row.is-selected {
-  border-left-color: var(--color-accent);
-  background: var(--color-raised);
+  background: color-mix(in srgb, var(--color-accent) 7%, var(--color-raised));
+}
+
+.job-row.is-selected::before {
+  background: var(--color-accent);
+}
+
+.job-row.is-entering {
+  animation: row-rise 220ms var(--ease-out) both;
+}
+
+@keyframes row-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .job-row-mark {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  padding-top: 0.15rem;
+  gap: 2px;
+  padding-top: 1px;
 }
 
 .job-row-rank {
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-family: var(--font-data);
+  font-size: 10.5px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
   color: var(--color-faint);
 }
 
 .job-row-score {
   font-family: var(--font-data);
+  font-variation-settings: 'MONO' 1;
   font-size: 13px;
-  color: var(--color-accent-strong);
+  line-height: 1.2;
+  color: var(--color-ink);
 }
 
 .job-row-title {
   display: block;
   overflow: hidden;
-  font-family: var(--font-display);
-  font-size: 17px;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 500;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -555,45 +593,80 @@ details[open] > .candidate-refine-summary svg {
 .job-row-pay {
   display: block;
   overflow: hidden;
-  margin-top: 0.2rem;
-  font-size: 12px;
+  margin-top: 2px;
+  line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .job-row-place {
+  font-size: 12px;
   color: var(--color-muted);
 }
 
 .job-row-pay {
+  font-family: var(--font-data);
+  font-size: 11.5px;
   color: var(--color-faint);
+}
+
+.job-row.is-selected .job-row-pay {
+  color: var(--color-muted);
 }
 
 .job-row-tag {
   align-self: start;
+  margin-top: 2px;
   border: 1px solid var(--color-line-strong);
-  padding: 0.05rem 0.3rem;
-  font-size: 10px;
+  border-radius: 2px;
+  padding: 1px 6px;
+  font-family: var(--font-data);
+  font-size: 10.5px;
   color: var(--color-muted);
+  white-space: nowrap;
 }
 
 .skeleton-row {
   display: flex;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 12px;
+  height: 72px;
   border-bottom: 1px solid var(--color-line);
-  padding: 0.85rem 0.5rem 0.85rem 0.7rem;
+  padding: 0 8px 0 10px;
+}
+
+.skeleton-mark,
+.skeleton-bar {
+  background: linear-gradient(
+    90deg,
+    var(--color-line) 25%,
+    color-mix(in srgb, var(--color-line) 45%, var(--color-raised)) 50%,
+    var(--color-line) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s linear infinite;
 }
 
 .skeleton-mark {
-  width: 2.1rem;
-  height: 0.7rem;
-  background: var(--color-line);
+  width: 34px;
+  height: 8px;
+  border-radius: 1px;
 }
 
 .skeleton-bar {
   display: block;
-  height: 0.7rem;
-  background: var(--color-line);
+  height: 8px;
+  border-radius: 1px;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
 }
 
 .progress-track {
@@ -607,7 +680,7 @@ details[open] > .candidate-refine-summary svg {
   width: 35%;
   height: 100%;
   background: var(--color-accent);
-  animation: progress-slide 1.4s ease-in-out infinite;
+  animation: progress-slide 1.2s var(--ease-out) infinite;
 }
 
 @keyframes progress-slide {
