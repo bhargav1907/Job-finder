@@ -1,4 +1,6 @@
-import { FileIcon, MoonIcon, SignalMark, SunIcon } from './icons'
+import markInk from '../assets/fla-mark-ink.png'
+import markWhite from '../assets/fla-mark-white.png'
+import { FileIcon, MoonIcon, SunIcon } from './icons'
 import type { Resume } from '../types'
 import type { Theme } from '../lib/theme'
 
@@ -19,15 +21,24 @@ export function AppHeader({
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-line bg-desk px-4 sm:px-6">
       <a
         href="/"
-        className="flex min-w-0 items-center gap-[11px] text-ink no-underline"
+        className="flex min-w-0 items-center text-ink no-underline"
         aria-label="FLA Placement Office home"
       >
-        <SignalMark className="h-[22px] w-[22px] shrink-0 text-accent" />
-        <span className="font-display text-[21px] leading-none tracking-[-0.01em]">
-          <span className="font-data text-[12px] tracking-[0.09em] text-muted">
-            FLA
-          </span>{' '}
-          <span className="ml-[7px] hidden md:inline">Placement Office</span>
+        <img
+          src={markWhite}
+          alt=""
+          aria-hidden="true"
+          className="brand-mark brand-mark-white"
+        />
+        <img
+          src={markInk}
+          alt=""
+          aria-hidden="true"
+          className="brand-mark brand-mark-ink"
+        />
+        <span className="brand-divider hidden md:block" aria-hidden="true" />
+        <span className="hidden font-data text-[10px] uppercase tracking-[0.14em] text-muted md:inline">
+          Placement Office
         </span>
       </a>
 

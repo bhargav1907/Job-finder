@@ -16,15 +16,6 @@ function base(props: IconProps) {
   }
 }
 
-export function SignalMark(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <circle cx="12" cy="12" r="9.2" />
-      <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none" />
-    </svg>
-  )
-}
-
 export function SunIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

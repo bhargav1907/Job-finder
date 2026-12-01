@@ -143,6 +143,36 @@ a {
   }
 }
 
+.brand-mark {
+  width: auto;
+  height: 28px;
+}
+
+.brand-mark-ink {
+  display: none;
+}
+
+[data-theme='light'] .brand-mark-white {
+  display: none;
+}
+
+[data-theme='light'] .brand-mark-ink {
+  display: block;
+}
+
+.brand-divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 12px;
+  background: var(--color-line-strong);
+}
+
+@media (min-width: 768px) {
+  .brand-mark {
+    height: 30px;
+  }
+}
+
 .upload-screen {
   display: grid;
   flex: 1;
