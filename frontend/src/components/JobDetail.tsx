@@ -32,13 +32,13 @@ export function JobDetail({ item, onBack }: JobDetailProps) {
 
       <header className="flex items-start justify-between gap-5 border-b border-line-strong pb-5">
         <div className="min-w-0">
-          <p className="font-data text-[10.5px] tracking-[0.04em] text-faint">
+          <p className="break-words font-data text-[10.5px] tracking-[0.04em] text-faint">
             {job.company}
           </p>
-          <h2 className="mt-1 font-display text-[32px] leading-[1.08] tracking-[-0.02em] max-lg:text-[30px] max-md:text-[28px]">
+          <h2 className="mt-1 break-words font-display text-[32px] leading-[1.08] tracking-[-0.02em] max-lg:text-[30px] max-md:text-[28px]">
             {job.title}
           </h2>
-          <p className="mt-2 text-[13px] text-muted">
+          <p className="mt-2 break-words text-[13px] text-muted">
             {job.location || 'Location not stated'}
           </p>
         </div>

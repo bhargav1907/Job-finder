@@ -199,7 +199,7 @@ export function App() {
                 </p>
                 <h1
                   id="shortlist-heading"
-                  className="mt-2 font-display text-[32px] leading-[1.08] tracking-[-0.02em]"
+                  className="mt-2 break-words font-display text-[32px] leading-[1.08] tracking-[-0.02em]"
                 >
                   Shortlist for {resume.profile.name.split(' ')[0]}
                 </h1>

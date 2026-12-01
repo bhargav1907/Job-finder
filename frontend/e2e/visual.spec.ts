@@ -205,6 +205,40 @@ test('long titles and company names do not overflow', async ({ page }) => {
   await shoot(page, 'screens/long-content-390-dark.png')
 })
 
+test('unbroken tokens in titles do not overflow', async ({ page }) => {
+  const first = recommendations.items[0]
+  const tokenItem = {
+    ...first,
+    job: {
+      ...first.job,
+      title: 'SeniorAppliedAIEngineerRetrievalAndEvaluationPlatform',
+      company: 'KaryaLabsResearchandDeploymentPrivateLimited',
+    },
+  }
+
+  await page.route('**/api/resumes/7/recommendations*', (route) =>
+    route.fulfill({
+      json: {
+        ...recommendations,
+        items: [tokenItem, ...recommendations.items.slice(1)],
+      },
+    }),
+  )
+
+  for (const width of [768, 390]) {
+    await openWorkspace(
+      page,
+      width,
+      900,
+      `/?resume=7&job=${FIRST_JOB_ID}`,
+    )
+    await expect(
+      page.getByRole('heading', { name: tokenItem.job.title }),
+    ).toBeVisible()
+    expect(await hasHorizontalOverflow(page)).toBe(false)
+  }
+})
+
 test('mobile controls meet the 44px touch target', async ({ page }) => {
   await openWorkspace(page, 390, 844, '/?resume=7')
 
