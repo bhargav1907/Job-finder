@@ -155,8 +155,11 @@ than ship below 4.5:1.
 ### Shell
 
 - 56px sticky header, `desk` background, 1px bottom hairline, no blur.
-- Wordmark: 22px ring/dot mark in accent; mono "FLA" at 12px; Newsreader "Placement
-  Office" at 21px. Keep the existing `aria-label`.
+- Wordmark: the real FLA mark (30px desktop, 28px mobile, mono white/ink per theme),
+  a 1px `line-strong` divider, then "PLACEMENT OFFICE" in 10px mono, 0.14em tracking,
+  `muted`. Revised 2026-12-02 after a header study: the real mark replaced the ring and
+  the serif wordmark. Keep the existing `aria-label`; the images are decorative. The
+  source asset is a mono crop until the official SVG is supplied.
 - Right: demo badge (6px hollow ring in `muted` + "Demo data", visible at every width;
   the signal accent is reserved for live/actionable things), theme segmented control
   (keep `aria-pressed` and labels), "Replace resume" text button.

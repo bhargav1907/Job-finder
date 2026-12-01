@@ -7,7 +7,8 @@
 
 - **Last done:** Quiet Signal UI redesign (2026-12-02, visual-only; no behavior change).
   New dark/light token set, shell, two-column upload, dossier rail and strip filters,
-  ranked shortlist rows, and a case file built around a 92px SVG fit seal. Detail facts
+  ranked shortlist rows, and a case file built around a 92px SVG fit seal. Header uses
+  the real FLA mark (mono crop until the official SVG arrives). Detail facts
   are 4 columns ≥1024, 2 below; 768 keeps strip+list+detail; 390 switches list↔detail.
   Verified: `npm --prefix frontend test` (41), `build`, `test:visual` (8, axe
   serious/critical clean, no horizontal overflow), contrast script (all pairs ≥4.5:1,
