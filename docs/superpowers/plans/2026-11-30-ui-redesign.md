@@ -32,7 +32,7 @@
 ## Review Focus
 
 1. **Long role/company/location values** at 768 and 390 must wrap inside the pane, never widen the document. Test: new long-content visual test at 768 and 390 (Task 7).
-2. **Pay and location in the narrow detail ledger** at 768 must stay inside the ~388px pane in two columns. Test: 768 visual test asserts the first `.case-ledger` computes to two columns and the page has no horizontal overflow (Task 7).
+2. **Pay and location in the narrow detail ledger** at 768 must stay inside the ~388px pane in two columns. Test: 768 visual test asserts the first `.case-facts` computes to two columns and the page has no horizontal overflow (Task 7).
 3. **Retrieval-only results with empty reasons and gaps** must keep their explanatory notes and show no empty section. Test: existing `JobDetail` “Explains missing ranking” test, run in Task 6.
 4. **Light theme at tablet and mobile** must keep Axe serious/critical clean and text contrast. Test: 768 and 390 light-theme toggles with Axe in Task 7.
 5. **Mobile controls** (theme buttons, strip Refine, back, inputs, apply) must measure ≥44px. Test: bounding-box assertions at 390 in Task 7.
@@ -296,7 +296,7 @@ Render a 92px SVG gauge: track circle `r=43` in `line`; accent arc `r=43` with `
 
 - [ ] **Step 3: Restyle the detail**
 
-Reading column ≤68ch, 32×24 padding (24 at 768–1023, 16 below 768). On job change the content fades and slides 6px over 200ms, keyed by job id (no replay on filter refetch). Header: company micro faint; title display-l 32px (30 at 768–1023, 28 below 768); location 13px muted; seal at right; strong hairline below. Facts ledger (keep the existing `case-ledger` class): 4 columns ≥1024, 2 columns below; `dt` micro faint, `dd` 13px ink, border-y, 16px vertical padding. Show Work as “Remote”/“On-site” (no longer conditional) and keep Posted when present. Section headings 12px mono muted; reasons with a 3px accent square marker; chips outlined 2px; matched skills inline; role details a second ledger; apply as an outlined accent button at least 36px (44px below 768), filling accent on hover with desk text. Retrieval-only note uses the info `StatusNote` with no fill. Empty selection becomes display-m.
+Reading column ≤68ch, 32×24 padding (24 at 768–1023, 16 below 768). On job change the content fades and slides 6px over 200ms, keyed by job id (no replay on filter refetch). Header: company micro faint; title display-l 32px (30 at 768–1023, 28 below 768); location 13px muted; seal at right; strong hairline below. Facts ledger (new `case-facts` class; `case-ledger` stays for role details): 4 columns ≥1024, 2 columns below; `dt` micro faint, `dd` 13px ink, border-y, 16px vertical padding. Show Work as “Remote”/“On-site” (no longer conditional) and keep Posted when present. Section headings 12px mono muted; reasons with a 3px accent square marker; chips outlined 2px; matched skills inline; role details a second ledger; apply as an outlined accent button at least 36px (44px below 768), filling accent on hover with desk text. Retrieval-only note uses the info `StatusNote` with no fill. Empty selection becomes display-m.
 
 - [ ] **Step 4: Run the detail tests, full tests, and build**
 
@@ -328,7 +328,7 @@ git commit -m "feat(ui): rebuild the case file and fit seal"
 
 - [ ] **Step 1: Add the 768 test**
 
-At 768×900 with `/?resume=7&job=${FIRST_JOB_ID}`: assert both the shortlist and case-file headings are visible, no horizontal overflow, and the first `.case-ledger` computes to exactly two columns. Screenshot `screens/tablet-768-dark.png`; toggle Day, assert `data-theme="light"`, Axe serious/critical clean, screenshot `screens/tablet-768-light.png`.
+At 768×900 with `/?resume=7&job=${FIRST_JOB_ID}`: assert both the shortlist and case-file headings are visible, no horizontal overflow, and the first `.case-facts` computes to exactly two columns. Screenshot `screens/tablet-768-dark.png`; toggle Day, assert `data-theme="light"`, Axe serious/critical clean, screenshot `screens/tablet-768-light.png`.
 
 In the existing 1024 tablet test, after the dark screenshot, toggle Day, assert light, Axe clean, and capture `screens/tablet-1024-light.png`.
 
