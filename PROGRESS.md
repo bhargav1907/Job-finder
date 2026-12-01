@@ -5,22 +5,17 @@
 
 ## Current focus
 
-- **Last done:** M5 — frontend. Placement-desk dossier: dark default + light, three panes
-  ≥1280px, candidate strip at 768–1279, list↔detail below. URL carries `resume`/`job`.
-  Verified: `npm --prefix frontend test` (39), `build`, `test:visual` (4, axe clean); a real
-  recommendations call → 200; fresh review with one Important fix (retry on failed load).
-  End-to-end on 2026-11-16 with Ollama: a real resume upload parsed and ranked, but the cold
-  first result took ≈5 min — latency is the known follow-up.
-- **In progress:** M5.5 — ranked results without the five-minute wait. Rerank is pluggable
-  via `LLM_RERANK_*` (parse stays local), only 20 candidates per salary group reach the
-  model, cards are capped at 200 chars, a provider error stops the loop instead of
-  retrying every batch, and the list shows a live ranking status (including filter
-  refetches). Review fixes: the cap is applied after splitting listed/unstated pay;
-  visible retrieval-only backfill reports `partial` and ranks below reranked items;
-  unusable model content retries only its own batch; the hosted timeout no longer
-  shortens local cold starts; a rerank endpoint override never inherits the parse key.
-  Verified: backend `pytest` (154 passed, 3 skipped), `npm test` (41), `npm run build`.
-  Live Groq call not yet run — needs a key.
+- **Last done:** Quiet Signal UI redesign (2026-12-02, visual-only; no behavior change).
+  New dark/light token set, shell, two-column upload, dossier rail and strip filters,
+  ranked shortlist rows, and a case file built around a 92px SVG fit seal. Detail facts
+  are 4 columns ≥1024, 2 below; 768 keeps strip+list+detail; 390 switches list↔detail.
+  Verified: `npm --prefix frontend test` (41), `build`, `test:visual` (8, axe
+  serious/critical clean, no horizontal overflow), contrast script (all pairs ≥4.5:1,
+  lowest 4.81:1), manual state/keyboard/motion pass. Design:
+  `docs/superpowers/specs/2026-11-30-ui-redesign-design.md`.
+- **Also done:** M5.5 rerank — pluggable `LLM_RERANK_*`, 20 candidates per salary group,
+  live ranking status, retrieval-only backfill reports `partial`. Backend `pytest` (154
+  passed, 3 skipped). Live Groq call still unrun — needs a key.
 - **Next:** M6 — tests/docs. Source expansion and multi-country support are post-V1;
   see `docs/FUTURE.md`.
 - **Then:** Postgres + pgvector migration.
