@@ -18,7 +18,9 @@
   live ranking status, retrieval-only backfill reports `partial`. Live Groq call verified
   2026-12-03 with `openai/gpt-oss-120b`; the OpenAI-compatible path now requests
   `json_schema`, because plain JSON mode let Groq invent `JOB N` keys and every batch
-  degraded. Backend `pytest` (155 passed, 3 skipped).
+  degraded. Remote parsing now redacts email, phone, and profile links before the call
+  (verified on a real resume: 7,047→6,589 chars, both contact fields gone). Backend
+  `pytest` (161 passed, 3 skipped).
 - **Next:** M6 — tests/docs. Source expansion and multi-country support are post-V1;
   see `docs/FUTURE.md`.
 - **Then:** Postgres + pgvector migration.
@@ -29,6 +31,8 @@
    stays local. Rerank uses `lfm3:1.7b` unless `LLM_RERANK_*` names an OpenAI-compatible
    provider. Fallback `llama3.2:3b` on invalid JSON. `gemma4:12b` thrashed this 16 GB
    machine. Never point any base URL at a hosted or coding-plan harness endpoint.
+   If parsing is pointed at a non-local provider, `services/redact.py` strips email,
+   phone, profile links, and labelled address lines first; the name stays for the UI.
 2. **Salary is reconciled deterministically.** `parse_salary()` is authoritative for LPA;
    a monthly stipend is multiplied by 12; inverted ranges become null. Never trust the
    model's units.

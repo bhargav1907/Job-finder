@@ -10,10 +10,12 @@ class FakeClient:
     def __init__(self, responses):
         self.responses = list(responses)
         self.calls = []
+        self.users = []
 
     def complete_json(self, system, user, *, model, max_tokens, json_schema=None,
                       purpose=""):
         self.calls.append((model, json_schema))
+        self.users.append(user)
         if not self.responses:
             raise AssertionError("unexpected extra LLM call")
         result = self.responses.pop(0)
@@ -30,6 +32,35 @@ def test_returns_validated_profile_and_model():
     assert profile.experience[0].company == "Acme"
     assert client.calls[0][0] == "qwen3:4b"
     assert client.calls[0][1]["required"]
+
+
+def test_remote_parse_redacts_contact_details_before_the_call():
+    client = FakeClient([FULL_PROFILE])
+    client.protocol = "openai"
+    client.base_url = "https://api.groq.com/openai/v1"
+    text = "Priya\npriya@example.com\n+91 98765 43210\nSkills: Python"
+    parse_resume_text(text, client=client)
+    sent = client.users[0]
+    assert "priya@example.com" not in sent
+    assert "98765" not in sent
+    assert "[email]" in sent
+    assert "[phone]" in sent
+
+
+def test_remote_ollama_host_redacts_too():
+    client = FakeClient([FULL_PROFILE])
+    client.protocol = "ollama"
+    client.base_url = "http://192.168.1.20:11434"
+    parse_resume_text("priya@example.com", client=client)
+    assert "priya@example.com" not in client.users[0]
+
+
+def test_local_parse_sends_the_text_unredacted():
+    client = FakeClient([FULL_PROFILE])
+    client.protocol = "ollama"
+    client.base_url = "http://localhost:11434"
+    parse_resume_text("priya@example.com", client=client)
+    assert "priya@example.com" in client.users[0]
 
 
 def test_lpa_is_reconciled_deterministically():

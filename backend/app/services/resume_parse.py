@@ -1,6 +1,7 @@
 """Turn resume text into a validated, reconciled ATS profile."""
 
 import re
+from urllib.parse import urlparse
 
 import httpx
 from pydantic import ValidationError
@@ -9,6 +10,9 @@ from ..config import get_settings
 from ..llm.client import LLMClient, LLMError
 from ..schemas import LLMParsedProfile, ResumeProfile
 from .normalize import extract_skills, parse_salary
+from .redact import redact_contact_details
+
+_LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 SYSTEM_PROMPT = """You extract structured profiles from resumes.
 Copy facts exactly as written. Never invent a value.
@@ -24,13 +28,24 @@ _MONTHLY_RE = re.compile(r"(per\s+month|monthly|/\s*month|stipend)", re.IGNORECA
 _FAILURES = (ValidationError, LLMError, httpx.HTTPError)
 
 
+def _leaves_machine(client: LLMClient) -> bool:
+    """True when the parse call is not talking to a local Ollama server."""
+    if getattr(client, "protocol", "ollama") != "ollama":
+        return True
+    host = urlparse(getattr(client, "base_url", "")).hostname
+    return host is not None and host not in _LOCAL_HOSTS
+
+
 def parse_resume_text(
     text: str, *, client: LLMClient | None = None
 ) -> tuple[ResumeProfile, str]:
     client = client or LLMClient()
     settings = get_settings()
     primary = settings.llm_parse_model
-    user = "RESUME:\n" + text
+    # Contact details are only stripped when the text actually leaves this
+    # machine; the local path keeps the full resume.
+    outbound = redact_contact_details(text) if _leaves_machine(client) else text
+    user = "RESUME:\n" + outbound
 
     try:
         parsed = _attempt(client, primary, user)
