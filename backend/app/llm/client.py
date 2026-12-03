@@ -74,7 +74,8 @@ class LLMClient:
         if self.protocol == "anthropic":
             return self._anthropic(system, user, model, max_tokens, temperature)
         return self._openai(
-            system, user, model, max_tokens, temperature, json_mode, purpose
+            system, user, model, max_tokens, temperature, json_mode, json_schema,
+            purpose,
         )
 
     def complete_json(
@@ -175,6 +176,7 @@ class LLMClient:
         max_tokens: int,
         temperature: float,
         json_mode: bool,
+        json_schema: dict | None = None,
         purpose: str = "",
     ) -> str:
         from openai import APIError, OpenAI
@@ -196,7 +198,15 @@ class LLMClient:
                 {"role": "user", "content": user},
             ],
         }
-        if json_mode:
+        if json_schema is not None:
+            # JSON mode only guarantees parseable JSON, not the required shape.
+            # Hosted models (for example Groq's gpt-oss) otherwise invent their
+            # own keys, so ask for a structured output when a schema is known.
+            kwargs["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {"name": "response", "schema": json_schema},
+            }
+        elif json_mode:
             kwargs["response_format"] = {"type": "json_object"}
         started = time.perf_counter()
         try:

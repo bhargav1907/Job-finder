@@ -71,6 +71,37 @@ def test_ollama_token_counts_are_logged(monkeypatch, caplog):
     ) in caplog.text
 
 
+def test_openai_schema_is_sent_as_structured_output(monkeypatch):
+    captured = {}
+
+    class FakeCompletions:
+        def create(self, **kwargs):
+            captured.update(kwargs)
+            message = type("Message", (), {"content": '{"name": "Priya"}'})()
+            choice = type("Choice", (), {"message": message})()
+            return type("Response", (), {"choices": [choice], "usage": None})()
+
+    class FakeOpenAI:
+        def __init__(self, **kwargs):
+            self.chat = type(
+                "Chat", (), {"completions": FakeCompletions()}
+            )()
+
+    monkeypatch.setattr(openai, "OpenAI", FakeOpenAI)
+    client = LLMClient(
+        protocol="openai",
+        base_url="https://api.groq.com/openai/v1",
+        api_key="test",
+    )
+    result = client.complete_json(
+        "system", "user", model="openai/gpt-oss-120b", json_schema=SCHEMA
+    )
+    assert result == {"name": "Priya"}
+    response_format = captured["response_format"]
+    assert response_format["type"] == "json_schema"
+    assert response_format["json_schema"]["schema"] == SCHEMA
+
+
 def test_openai_provider_errors_become_llm_error(monkeypatch):
     class FakeOpenAI:
         def __init__(self, **kwargs):

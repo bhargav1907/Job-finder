@@ -15,8 +15,10 @@
   lowest 4.81:1), manual state/keyboard/motion pass. Design:
   `docs/superpowers/specs/2026-11-30-ui-redesign-design.md`.
 - **Also done:** M5.5 rerank — pluggable `LLM_RERANK_*`, 20 candidates per salary group,
-  live ranking status, retrieval-only backfill reports `partial`. Backend `pytest` (154
-  passed, 3 skipped). Live Groq call still unrun — needs a key.
+  live ranking status, retrieval-only backfill reports `partial`. Live Groq call verified
+  2026-12-03 with `openai/gpt-oss-120b`; the OpenAI-compatible path now requests
+  `json_schema`, because plain JSON mode let Groq invent `JOB N` keys and every batch
+  degraded. Backend `pytest` (155 passed, 3 skipped).
 - **Next:** M6 — tests/docs. Source expansion and multi-country support are post-V1;
   see `docs/FUTURE.md`.
 - **Then:** Postgres + pgvector migration.
@@ -38,7 +40,9 @@
    an unfiltered request returns one bucket. Unusable content retries that batch once,
    then degrades it; a provider error stops the loop and degrades everything — never a
    retry per batch or a local fallback mid-request. Retrieval-only items always rank
-   below reranked ones and make the visible status `partial`.
+   below reranked ones and make the visible status `partial`. When a schema is known,
+   the OpenAI-compatible path requests structured output (`json_schema`); plain JSON
+   mode only guarantees parseable JSON, not the required shape.
 5. **The API never fetches jobs at runtime.** The demo DB uses seed data; live ingest is
    CLI-only and the UI carries the demo badge.
 6. **Tavily is the only web path**, and it is budgeted at 1,000 requests/month.
