@@ -114,3 +114,24 @@ def test_phone_does_not_span_lines():
     out = redact_contact_details("9876543210\n2019")
     assert "[phone]" in out
     assert "2019" in out
+
+
+def test_redacts_landline_with_a_long_local_number():
+    assert "[phone]" in redact_contact_details("040-23456789")
+
+
+def test_redacts_adjacent_phones_separated_by_a_wide_gap():
+    out = redact_contact_details("98765 43210  98765 43211")
+    assert "98765" not in out
+    assert out.count("[phone]") == 2
+
+
+def test_redacts_personal_pages_and_social_links():
+    for text in (
+        "priya.github.io",
+        "instagram.com/priya",
+        "youtube.com/@priya",
+    ):
+        out = redact_contact_details(text)
+        assert "[link]" in out, text
+        assert "priya" not in out
