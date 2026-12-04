@@ -11,14 +11,18 @@ _EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
 
 _URL = re.compile(r"\b(?:https?://|www\.)\S+", re.IGNORECASE)
 _PROFILE_URL = re.compile(
-    r"\b(?:linkedin\.com|github\.com|gitlab\.com|behance\.net|dribbble\.com)/\S+",
+    r"\b(?:linkedin\.com|github\.com|gitlab\.com|bitbucket\.org|behance\.net|"
+    r"dribbble\.com|twitter\.com|x\.com|t\.me|medium\.com|stackoverflow\.com|"
+    r"kaggle\.com|huggingface\.co|about\.me|orcid\.org|researchgate\.net)/\S+",
     re.IGNORECASE,
 )
-# Separated or contiguous digit runs. The digit count is checked below so date
-# ranges (2019-2023), salaries (12,00,000), and scores (8.5/10) survive.
-_PHONE = re.compile(
-    r"(?<![\d.])(?:\+\d{1,3}[\s.\-]?)?(?:\(?\d{2,5}\)?[\s.\-]?)?"
-    r"\d{3,5}[\s.\-]?\d{3,5}(?:[\s.\-]?\d{2,4})?(?![\d.])"
+# Candidate contact blocks start and end with a digit and allow the separators
+# people actually use: space, dot, slash, hyphen, en/em dash, parentheses.
+_PHONE = re.compile(r"(?<![\d(])\(?\+?\d[\d\s()./\-–—]{7,}\d\)?(?![\d)])")
+# Years and year ranges are not contact information. They are removed only to
+# decide whether a digit block is a phone; the original text is left untouched.
+_YEAR = re.compile(
+    r"\b(?:19|20)\d{2}\s*[-–—/]\s*(?:19|20)\d{2}\b|\b(?:19|20)\d{2}\b"
 )
 _ADDRESS = re.compile(
     r"(?im)^[ \t]*(?:permanent|current|home|residential|postal)?[ \t]*"
@@ -27,8 +31,16 @@ _ADDRESS = re.compile(
 
 
 def _redact_phone(match: re.Match) -> str:
-    digits = re.sub(r"\D", "", match.group())
-    return "[phone]" if 10 <= len(digits) <= 13 else match.group()
+    candidate = match.group()
+    digits = re.sub(r"\D", "", candidate)
+    if not 10 <= len(digits) <= 14:
+        return candidate
+    # A date range plus a nearby number (for example "2019-2023 40 hours") has
+    # enough digits to look like a phone. Require enough digits outside years.
+    outside_years = re.sub(r"\D", "", _YEAR.sub("", candidate))
+    if len(outside_years) < 7:
+        return candidate
+    return "[phone]"
 
 
 def redact_contact_details(text: str) -> str:

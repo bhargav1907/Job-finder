@@ -12,11 +12,14 @@ preferences, and get ranked roles with a fit score, reasons, and skill gaps.
 - For local reranking (the default): `ollama pull lfm3:1.7b`
 
 Parsing runs on the local Ollama model. Reranking is local by default, but can
-use any OpenAI-compatible provider; this demo points it at Groq. In that mode
-only a bounded card (roles, skills, locations, pay, and a short description)
-leaves the machine — never the raw resume, name, email, or phone. If parsing is
-ever pointed at a remote provider, contact details are redacted first. No cloud
-key is required for the default local setup.
+use any OpenAI-compatible provider; the commented `LLM_RERANK_*` block in
+`env.example` shows a Groq configuration. When it is set, only a bounded card
+(summary, roles, skills, locations, pay, recent titles, and short job cards)
+leaves the machine. The card has no name, email, or phone fields; the
+candidate's name is replaced with `[name]` and contact details are redacted
+before sending. If parsing is ever pointed at a remote provider, contact
+details are redacted first. No cloud key is required for the default local
+setup.
 
 ## Quickstart
 
@@ -43,7 +46,8 @@ Both servers at once: `./scripts/dev.sh`
 Three bounded stages, so cost stays flat as the corpus grows:
 
 1. **Retrieve** — SQL filters plus local embedding similarity select up to 40
-   candidates per pay bucket (salary listed / not stated). No LLM involved.
+   candidates; with a salary floor, up to 40 paid and 40 unstated are kept
+   separately. No LLM involved.
 2. **Rerank** — the model scores exactly the roles that will be shown (target
    20 with listed pay and 10 with pay not stated, backfilled from the other
    bucket), returning a fit score, reasons, and missing skills. Results are
@@ -56,7 +60,8 @@ Three bounded stages, so cost stays flat as the corpus grows:
 - Parsing is local (`qwen3:4b`).
 - Reranking is local by default. With `LLM_RERANK_*` set, only a bounded card
   (summary, roles, skills, locations, pay, recent titles, and short job cards)
-  is sent; name, email, and phone fields are not included.
+  is sent. The candidate's name becomes `[name]` and contact details are
+  redacted; no name, email, or phone fields are included.
 - Before any remote parse, `backend/app/services/redact.py` removes email,
   phone, profile links, and labelled address lines.
 - Seed jobs are demo data and the UI carries a "Demo data" badge; the API never

@@ -35,3 +35,40 @@ def test_redacts_contiguous_and_parenthesised_numbers():
     assert "[phone]" in redact_contact_details("Call 9876543210")
     assert "[phone]" in redact_contact_details("Call (080) 1234 5678")
     assert redact_contact_details("Year 2019 2023") == "Year 2019 2023"
+
+
+def test_redacts_spaced_and_dashed_phone_formats():
+    for phone in (
+        "98765 - 43210",
+        "98765  43210",
+        "98765 / 43210",
+        "98765 – 43210",
+        "98765—43210",
+        "+91 98765 43210",
+        "+91-98765-43210",
+    ):
+        out = redact_contact_details(f"Mobile: {phone}")
+        assert "[phone]" in out, phone
+        assert "98765" not in out
+
+
+def test_leaves_dates_and_year_lists_alone():
+    for text in (
+        "worked 2019-2023 40 hours",
+        "2019-2023 95%",
+        "Certifications: 2020 2021 2022",
+        "Timeline\n2020\n2021\n2022",
+        "Top 10 2020 2021",
+    ):
+        assert redact_contact_details(text) == text, text
+
+
+def test_redacts_bare_profile_links():
+    for text in (
+        "twitter.com/priya",
+        "x.com/priya",
+        "t.me/priya",
+        "medium.com/@priya",
+        "kaggle.com/priya",
+    ):
+        assert "[link]" in redact_contact_details(text), text

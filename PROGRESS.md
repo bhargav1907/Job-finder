@@ -14,13 +14,14 @@
   serious/critical clean, no horizontal overflow), contrast script (all pairs ≥4.5:1,
   lowest 4.81:1), manual state/keyboard/motion pass. Design:
   `docs/superpowers/specs/2026-11-30-ui-redesign-design.md`.
-- **Also done:** M5.5 rerank — pluggable `LLM_RERANK_*`, 20 candidates per salary group,
-  live ranking status, retrieval-only backfill reports `partial`. Live Groq call verified
-  2026-12-03 with `openai/gpt-oss-120b`; the OpenAI-compatible path now requests
+- **Also done:** M5.5 rerank — pluggable `LLM_RERANK_*`, reranks the visible target
+  pool, live ranking status, retrieval-only backfill reports `partial`. Live Groq call
+  verified 2026-12-03 with `openai/gpt-oss-120b`; the OpenAI-compatible path now requests
   `json_schema`, because plain JSON mode let Groq invent `JOB N` keys and every batch
-  degraded. Remote parsing now redacts email, phone, and profile links before the call
-  (verified on a real resume: 7,047→6,589 chars, both contact fields gone). Backend
-  `pytest` (161 passed, 3 skipped).
+  degraded. Remote parsing now redacts email, phone, profile links, and labelled
+  address lines before the call (verified on a real resume: 7,047→6,589 chars, both
+  contact fields gone). The rerank card replaces the candidate's name with `[name]` and
+  redacts contact details. Backend `pytest` (166 passed, 3 skipped).
 - **Next:** M6 — tests/docs. Source expansion and multi-country support are post-V1;
   see `docs/FUTURE.md`.
 - **Then:** Postgres + pgvector migration.

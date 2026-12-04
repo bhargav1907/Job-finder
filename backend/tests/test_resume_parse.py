@@ -47,6 +47,16 @@ def test_remote_parse_redacts_contact_details_before_the_call():
     assert "[phone]" in sent
 
 
+def test_remote_retry_and_fallback_keep_contact_details_redacted():
+    partial = {k: v for k, v in FULL_PROFILE.items() if k != "summary"}
+    client = FakeClient([partial, partial, FULL_PROFILE])
+    client.protocol = "openai"
+    client.base_url = "https://api.groq.com/openai/v1"
+    parse_resume_text("priya@example.com", client=client)
+    assert len(client.users) == 3  # primary, retry, fallback
+    assert all("priya@example.com" not in user for user in client.users)
+
+
 def test_remote_ollama_host_redacts_too():
     client = FakeClient([FULL_PROFILE])
     client.protocol = "ollama"

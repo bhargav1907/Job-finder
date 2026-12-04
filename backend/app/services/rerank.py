@@ -11,6 +11,7 @@ from ..config import Settings, get_settings
 from ..llm.client import LLMClient, LLMError, LLMResponseError
 from ..models import Job, Match, Resume
 from ..schemas import ResumeProfile
+from .redact import redact_contact_details
 
 PROMPT_PREFIX = "rerank-v1"
 
@@ -146,7 +147,12 @@ def _resume_card(profile: ResumeProfile) -> str:
         f"Skills: {skills}\n"
         f"Recent roles: {recent}"
     )
-    return card[:800]
+    # The summary can echo the candidate's name or contact details the parser
+    # saw, and this card is the only resume text a hosted reranker receives.
+    card = card[:800]
+    if profile.name:
+        card = card.replace(profile.name, "[name]")
+    return redact_contact_details(card)
 
 
 def _validate_batch(raw: object, requested_ids: set[int]) -> dict[int, RerankResult]:

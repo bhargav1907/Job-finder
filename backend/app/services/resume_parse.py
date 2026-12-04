@@ -33,7 +33,8 @@ def _leaves_machine(client: LLMClient) -> bool:
     if getattr(client, "protocol", "ollama") != "ollama":
         return True
     host = urlparse(getattr(client, "base_url", "")).hostname
-    return host is not None and host not in _LOCAL_HOSTS
+    # Fail closed: an unparseable or missing host is treated as remote.
+    return host is None or host not in _LOCAL_HOSTS
 
 
 def parse_resume_text(

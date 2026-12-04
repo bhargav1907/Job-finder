@@ -86,6 +86,26 @@ def test_resume_card_is_bounded():
     assert "python" in card
 
 
+def test_resume_card_redacts_contact_details_in_the_summary():
+    profile = make_profile().model_copy(
+        update={
+            "summary": (
+                "Priya Sharma | priya@example.com | +91 98765 43210 | "
+                "linkedin.com/in/priya"
+            )
+        }
+    )
+    card = _resume_card(profile)
+    assert "Priya Sharma" not in card
+    assert "priya@example.com" not in card
+    assert "98765" not in card
+    assert "linkedin.com/in" not in card
+    assert "[name]" in card
+    assert "[email]" in card
+    assert "[phone]" in card
+    assert "[link]" in card
+
+
 import re
 
 import httpx
