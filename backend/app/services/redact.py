@@ -42,11 +42,12 @@ _ACADEMIC = re.compile(
     r"|\bmarks?\s*:|%"
 )
 # An explicit contact label outranks a pay/academic cue on the same line. The
-# `ph` abbreviation only counts when a number follows, so "Ph.D." is not a
-# phone label.
+# label must sit close to a number, so "cell biology lab" is not a contact cue.
+# `ph` also excludes the degree abbreviation "Ph.D.".
 _CONTACT = re.compile(
     r"(?i)\b(?:phone|mobile|mob|cell|landline|tel|telephone|contact|whatsapp)\b"
-    r"|\bph\b\s*[:.#-]?\s*(?=\+?\d)"
+    r"[^0-9\n]{0,10}(?=\+?\d)"
+    r"|\bph\b(?!\.?\s*d\b)[^0-9\n]{0,10}(?=\+?\d)"
 )
 _ADDRESS = re.compile(
     r"(?im)^[ \t]*(?:permanent|current|home|residential|postal)?[ \t]*"
@@ -121,15 +122,19 @@ def _previous_line(match: re.Match) -> str:
     return match.string[start:end]
 
 
+def _has_small_groups(run: str) -> bool:
+    """True for grade-style lists (no group five digits or longer)."""
+    return all(len(group) < 5 for group in _GROUPS.findall(run))
+
+
 def _redact_run(match: re.Match) -> str:
     run = match.group()
     line = _line_text(match)
     if not _is_strong(run) and not _CONTACT.search(line):
-        if (
-            _PAY.search(line)
-            or _ACADEMIC.search(line)
-            or _ACADEMIC.search(_previous_line(match))
-        ):
+        wrapped_scores = (
+            _has_small_groups(run) and _ACADEMIC.search(_previous_line(match))
+        )
+        if _PAY.search(line) or _ACADEMIC.search(line) or wrapped_scores:
             return run
     parts = _YEAR_SPLIT.split(run)
     for index in range(0, len(parts), 2):

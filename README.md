@@ -61,7 +61,9 @@ Three bounded stages, so cost stays flat as the corpus grows:
   signals (roles, skills, locations, pay, recent titles) and short job cards are
   sent. The free-text summary and identity fields are omitted.
 - Before any remote parse, `backend/app/services/redact.py` removes email,
-  phone, profile links, and labelled address lines.
+  phone, profile links, and labelled address lines. Phone detection is
+  best-effort for ambiguous unlabelled numeric formats; review the residual
+  cases before enabling hosted parsing. Parsing is local in v1.
 - Seed jobs are demo data and the UI carries a "Demo data" badge; the API never
   fetches live jobs at request time.
 - v1 has no login. Run it locally or on a trusted internal network.

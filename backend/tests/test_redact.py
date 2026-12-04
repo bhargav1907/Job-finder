@@ -168,6 +168,38 @@ def test_phd_does_not_count_as_a_phone_label():
     assert redact_contact_details(text) == text
 
 
+def test_redacts_ph_label_variants():
+    for text, number in (
+        ("Ph No: 98765 43210, Salary 12 LPA", "98765 43210"),
+        ("Ph: (080) 1234 5678, Expected CTC 12 LPA", "080"),
+        ("Ph – 98765 43210, Expected CTC 12 LPA", "98765 43210"),
+        ("Ph.: 98765 43210, Expected CTC 12 LPA", "98765 43210"),
+    ):
+        out = redact_contact_details(text)
+        assert "[phone]" in out, text
+        assert number not in out, text
+
+
+def test_cell_and_mob_as_ordinary_words_do_not_override_pay_cues():
+    for text in (
+        "Research assistant, cell biology lab, stipend 30000-40000",
+        "Cell culture work; expected 50000-80000",
+        "Mob programming, expected 50000-80000",
+    ):
+        assert redact_contact_details(text) == text, text
+
+
+def test_previous_line_academic_cue_does_not_hide_a_phone():
+    for text in (
+        "Attendance: 95%\n98765 43210",
+        "I sat the exam\n98765 43210",
+        "Mark: Thomas\n98765 43210",
+    ):
+        out = redact_contact_details(text)
+        assert "[phone]" in out, text
+        assert "98765 43210" not in out, text
+
+
 def test_phone_does_not_span_lines():
     out = redact_contact_details("9876543210\n2019")
     assert "[phone]" in out
