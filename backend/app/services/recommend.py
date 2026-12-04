@@ -65,11 +65,17 @@ def recommend_jobs(
         if salary_is_unknown(candidate.job, currency)
     ]
     # Retrieval returns one bucket when no pay floor is set, so split by the
-    # same rule the output uses before capping; otherwise the two "buckets"
-    # collapse into a single 20-item budget.
-    per_bucket = min(settings.rerank_top_per_bucket, limit)
+    # same rule the output uses before reranking. Rerank exactly the roles that
+    # can be shown: every visible role gets an explanation, and no call is
+    # spent on an item that the output slice will cut.
+    known_target, unstated_target = _targets(
+        limit,
+        len(known_candidates),
+        len(unstated_candidates),
+        settings.unstated_target_share,
+    )
     rerank_pool = _dedupe(
-        known_candidates[:per_bucket] + unstated_candidates[:per_bucket]
+        known_candidates[:known_target] + unstated_candidates[:unstated_target]
     )
     outcome = rerank_jobs(session, resume, [c.job for c in rerank_pool], client=client)
 
@@ -102,9 +108,6 @@ def recommend_jobs(
 
     known.sort(key=_confidence_sort_key)
     unstated.sort(key=_confidence_sort_key)
-    known_target, unstated_target = _targets(
-        limit, len(known), len(unstated), settings.unstated_target_share
-    )
     known_slice = known[:known_target]
     unstated_slice = unstated[:unstated_target]
     visible = known_slice + unstated_slice

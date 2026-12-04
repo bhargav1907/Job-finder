@@ -38,15 +38,17 @@
    model's units.
 3. **Cache before tokens.** Every LLM call checks the `matches` table first; resume
    dedupe by content hash happens before any parse call.
-4. **Validate batch output and bound the input.** A rerank response is untrusted until
-   every requested `job_id` is present; small models silently drop items. Only the top
-   20 per salary group (listed pay / not stated) are sent, split after retrieval because
-   an unfiltered request returns one bucket. Unusable content retries that batch once,
-   then degrades it; a provider error stops the loop and degrades everything — never a
-   retry per batch or a local fallback mid-request. Retrieval-only items always rank
-   below reranked ones and make the visible status `partial`. When a schema is known,
-   the OpenAI-compatible path requests structured output (`json_schema`); plain JSON
-   mode only guarantees parseable JSON, not the required shape.
+4. **Validate batch output and rerank what will be shown.** A rerank response is
+   untrusted until every requested `job_id` is present; small models silently drop
+   items. The pool is the visible target split (20 listed pay + 10 not stated,
+   backfilled), computed after retrieval because an unfiltered request returns one
+   bucket; every visible role gets an explanation when the provider succeeds. Unusable
+   content retries that batch once, then degrades it; a provider error stops the loop
+   and degrades everything — never a retry per batch or a local fallback mid-request.
+   Retrieval-only items always rank below reranked ones and make the visible status
+   `partial`. When a schema is known, the OpenAI-compatible path requests structured
+   output (`json_schema`); plain JSON mode only guarantees parseable JSON, not the
+   required shape.
 5. **The API never fetches jobs at runtime.** The demo DB uses seed data; live ingest is
    CLI-only and the UI carries the demo badge.
 6. **Tavily is the only web path**, and it is budgeted at 1,000 requests/month.
@@ -58,8 +60,8 @@
 9. **A salary floor never hides unstated salaries.** Same-currency jobs below the floor
    are excluded; missing or non-comparable salaries return in `items_without_salary`.
 10. **M4 returns up to 30 results.** Target 20 salary-known + 10 salary-unstated,
-    backfilling unused slots from the other list. Scores blend 0.7 × LLM fit with
-    0.3 × retrieval.
+    backfilling unused slots from the other list. Only that visible pool is reranked.
+    Scores blend 0.7 × LLM fit with 0.3 × retrieval.
 11. **Rerank cache keys include provider and model.** `prompt_version` is
     `rerank-v1@<provider>/<model>` (for example `rerank-v1@openai:api.groq.com/gpt-oss-120b`);
     change it with the provider, model, or prompt. SQLite BLOBs and in-memory numpy are

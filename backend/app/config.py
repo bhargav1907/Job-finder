@@ -51,9 +51,6 @@ class Settings(BaseSettings):
     # Retrieval
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     top_k: int = 40
-    # Only this many candidates per salary bucket reach the reranker. The rest
-    # keep their retrieval score, which caps hosted token cost per search.
-    rerank_top_per_bucket: int = 20
     # Short cards keep the rerank prompt inside a hosted free tier's token cap.
     rerank_description_chars: int = 200
     rerank_batch_size: int = 10

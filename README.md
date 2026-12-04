@@ -44,12 +44,12 @@ Three bounded stages, so cost stays flat as the corpus grows:
 
 1. **Retrieve** — SQL filters plus local embedding similarity select up to 40
    candidates per pay bucket (salary listed / not stated). No LLM involved.
-2. **Rerank** — the model scores up to 20 per bucket, returning a fit score,
-   reasons, and missing skills. Results are cached per resume, job, provider,
-   and model, so repeat searches are free.
-3. **Return** — up to 30 roles, targeting 20 with listed pay and 10 with pay not
-   stated; unused slots backfill from the other bucket. A role that misses the
-   rerank pool is ranked by retrieval only and reports `partial`.
+2. **Rerank** — the model scores exactly the roles that will be shown (target
+   20 with listed pay and 10 with pay not stated, backfilled from the other
+   bucket), returning a fit score, reasons, and missing skills. Results are
+   cached per resume, job, provider, and model, so repeat searches are free.
+3. **Return** — up to 30 roles. A role whose rerank result is missing or
+   unusable is ranked by retrieval only and reports `partial`.
 
 ## Data handling
 
