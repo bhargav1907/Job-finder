@@ -1,5 +1,6 @@
 """Rerank retrieved jobs with the local model, in strictly validated batches."""
 
+import re
 from dataclasses import dataclass
 from typing import Literal
 from urllib.parse import urlparse
@@ -137,9 +138,30 @@ def _resume_card(profile: ResumeProfile) -> str:
         salary = f"{low}-{high} {profile.currency}"
     skills = ", ".join(profile.canonical_skills[:12]) or "none"
     recent = "; ".join(role.title for role in profile.experience[:2]) or "none"
+    # The summary can echo the candidate's name or contact details the parser
+    # saw. Redact that free text only, so structured fields such as salary are
+    # never mistaken for contact data.
+    summary = profile.summary[:200]
+    if profile.name:
+        summary = re.sub(
+            rf"\b{re.escape(profile.name)}\b",
+            "[name]",
+            summary,
+            flags=re.IGNORECASE,
+        )
+        first = profile.name.split()[0]
+        if len(first) >= 3:
+            summary = re.sub(
+                rf"^\s*{re.escape(first)}\b",
+                "[name]",
+                summary,
+                count=1,
+                flags=re.IGNORECASE,
+            )
+    summary = redact_contact_details(summary)
     card = (
         f"RESUME\n"
-        f"Summary: {profile.summary[:200]}\n"
+        f"Summary: {summary}\n"
         f"Experience: {profile.total_years_experience} years, {profile.seniority}\n"
         f"Target roles: {roles}\n"
         f"Locations: {locations} (remote ok: {'yes' if profile.remote_ok else 'no'})\n"
@@ -147,12 +169,7 @@ def _resume_card(profile: ResumeProfile) -> str:
         f"Skills: {skills}\n"
         f"Recent roles: {recent}"
     )
-    # The summary can echo the candidate's name or contact details the parser
-    # saw, and this card is the only resume text a hosted reranker receives.
-    card = card[:800]
-    if profile.name:
-        card = card.replace(profile.name, "[name]")
-    return redact_contact_details(card)
+    return card[:800]
 
 
 def _validate_batch(raw: object, requested_ids: set[int]) -> dict[int, RerankResult]:

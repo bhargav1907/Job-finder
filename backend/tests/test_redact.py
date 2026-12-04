@@ -71,4 +71,46 @@ def test_redacts_bare_profile_links():
         "medium.com/@priya",
         "kaggle.com/priya",
     ):
-        assert "[link]" in redact_contact_details(text), text
+        out = redact_contact_details(text)
+        assert "[link]" in out, text
+        assert "priya" not in out
+
+
+def test_leaves_numeric_salary_ranges_alone():
+    for text in (
+        "Expected 1200000 - 1800000 INR",
+        "Salary: 500000-800000",
+        "Stipend 300000-420000",
+    ):
+        assert redact_contact_details(text) == text, text
+
+
+def test_redacts_adjacent_phone_numbers():
+    out = redact_contact_details("Mobile: 98765 43210 / 98765 43211")
+    assert "98765" not in out
+    assert out.count("[phone]") == 2
+
+    out = redact_contact_details("Ph: 9876543210 / 9876543211")
+    assert out.count("[phone]") == 2
+
+    out = redact_contact_details("Phone: (+91 98765 43210) / (080 1234 5678)")
+    assert out.count("[phone]") == 2
+
+
+def test_leaves_short_number_lists_alone():
+    for text in (
+        "Marks: 90 85 78 92 88 95",
+        "10 20 30 40 50",
+        "1 2 3 4 5 6 7 8 9 0",
+    ):
+        assert redact_contact_details(text) == text, text
+
+
+def test_leaves_abbreviated_date_range_and_salary_alone():
+    assert redact_contact_details("2019-22 600000") == "2019-22 600000"
+
+
+def test_phone_does_not_span_lines():
+    out = redact_contact_details("9876543210\n2019")
+    assert "[phone]" in out
+    assert "2019" in out

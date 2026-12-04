@@ -86,6 +86,34 @@ def test_resume_card_is_bounded():
     assert "python" in card
 
 
+def test_resume_card_keeps_the_salary_field():
+    profile = make_profile().model_copy(
+        update={"salary_min": 1_200_000, "salary_max": 1_800_000}
+    )
+    card = _resume_card(profile)
+    assert "Salary expectation: 1200000-1800000 INR" in card
+    assert "[phone]" not in card
+
+
+def test_resume_card_handles_name_variants_without_mangling_words():
+    upper = make_profile().model_copy(
+        update={"summary": "PRIYA SHARMA is a data scientist."}
+    )
+    assert "PRIYA" not in _resume_card(upper)
+
+    first = make_profile().model_copy(
+        update={"summary": "Priya is a data scientist."}
+    )
+    assert "Priya" not in _resume_card(first)
+
+    short = make_profile().model_copy(
+        update={"name": "Bo", "summary": "Bootstrap and algorithms engineer."}
+    )
+    card = _resume_card(short)
+    assert "Bootstrap" in card
+    assert "algorithms" in card
+
+
 def test_resume_card_redacts_contact_details_in_the_summary():
     profile = make_profile().model_copy(
         update={

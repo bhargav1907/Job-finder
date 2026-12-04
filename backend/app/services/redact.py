@@ -17,12 +17,17 @@ _PROFILE_URL = re.compile(
     re.IGNORECASE,
 )
 # Candidate contact blocks start and end with a digit and allow the separators
-# people actually use: space, dot, slash, hyphen, en/em dash, parentheses.
-_PHONE = re.compile(r"(?<![\d(])\(?\+?\d[\d\s()./\-–—]{7,}\d\)?(?![\d)])")
+# people actually use: space, tab, dot, slash, hyphen, en/em dash, parentheses.
+# Newlines are deliberately excluded so two numbers on separate lines stay
+# separate.
+_PHONE = re.compile(r"(?<![\d(])\(?\+?\d[ \t\d()./\-–—]{7,}\d\)?(?![\d)])")
+_GROUPS = re.compile(r"\d+")
 # Years and year ranges are not contact information. They are removed only to
 # decide whether a digit block is a phone; the original text is left untouched.
 _YEAR = re.compile(
-    r"\b(?:19|20)\d{2}\s*[-–—/]\s*(?:19|20)\d{2}\b|\b(?:19|20)\d{2}\b"
+    r"\b(?:19|20)\d{2}\s*[-–—/]\s*(?:19|20)\d{2}\b"
+    r"|\b(?:19|20)\d{2}\s*[-–—/]\s*\d{2}\b"
+    r"|\b(?:19|20)\d{2}\b"
 )
 _ADDRESS = re.compile(
     r"(?im)^[ \t]*(?:permanent|current|home|residential|postal)?[ \t]*"
@@ -30,17 +35,35 @@ _ADDRESS = re.compile(
 )
 
 
-def _redact_phone(match: re.Match) -> str:
-    candidate = match.group()
-    digits = re.sub(r"\D", "", candidate)
-    if not 10 <= len(digits) <= 14:
+def _redact_candidate(candidate: str) -> str:
+    groups = _GROUPS.findall(candidate)
+    total = sum(len(group) for group in groups)
+    if not 10 <= total <= 14:
         return candidate
-    # A date range plus a nearby number (for example "2019-2023 40 hours") has
-    # enough digits to look like a phone. Require enough digits outside years.
+    # Salary components are six or seven digits (1200000-1800000); a phone
+    # never has a group that long unless it is one contiguous number.
+    if len(groups) > 1 and any(len(group) >= 6 for group in groups):
+        return candidate
+    # Grade and other short-number lists (90 85 78 92 88 95) have no long group.
+    if len(groups) >= 3 and all(len(group) <= 2 for group in groups):
+        return candidate
+    # A date range plus a nearby number can reach ten digits; ignore years.
     outside_years = re.sub(r"\D", "", _YEAR.sub("", candidate))
     if len(outside_years) < 7:
         return candidate
     return "[phone]"
+
+
+def _redact_phone(match: re.Match) -> str:
+    candidate = match.group()
+    total = sum(len(group) for group in _GROUPS.findall(candidate))
+    if total > 14:
+        # Two numbers joined by a slash ("primary / alternate") arrive as one
+        # block; redact each side instead of rejecting the whole span.
+        parts = re.split(r"[ \t]*/[ \t]*", candidate)
+        if len(parts) > 1:
+            return " / ".join(_redact_candidate(part) for part in parts)
+    return _redact_candidate(candidate)
 
 
 def redact_contact_details(text: str) -> str:

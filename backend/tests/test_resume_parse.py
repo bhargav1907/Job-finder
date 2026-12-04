@@ -1,8 +1,10 @@
+from types import SimpleNamespace
+
 import pytest
 from pydantic import ValidationError
 
 from app.schemas import LLMParsedProfile
-from app.services.resume_parse import parse_resume_text
+from app.services.resume_parse import _leaves_machine, parse_resume_text
 from tests.factories import FULL_PROFILE
 
 
@@ -71,6 +73,19 @@ def test_local_parse_sends_the_text_unredacted():
     client.base_url = "http://localhost:11434"
     parse_resume_text("priya@example.com", client=client)
     assert "priya@example.com" in client.users[0]
+
+
+def test_leaves_machine_fails_closed():
+    def client(protocol, base_url):
+        return SimpleNamespace(protocol=protocol, base_url=base_url)
+
+    assert _leaves_machine(client("ollama", "http://localhost:11434")) is False
+    assert _leaves_machine(client("ollama", "http://127.0.0.1:11434")) is False
+    assert _leaves_machine(client("ollama", "http://[::1]:11434")) is False
+    assert _leaves_machine(client("ollama", "http://192.168.1.20:11434")) is True
+    assert _leaves_machine(client("ollama", "localhost:11434")) is True
+    assert _leaves_machine(client("ollama", "")) is True
+    assert _leaves_machine(client("openai", "https://api.groq.com/openai/v1")) is True
 
 
 def test_lpa_is_reconciled_deterministically():
