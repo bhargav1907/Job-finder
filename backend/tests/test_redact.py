@@ -123,6 +123,30 @@ def test_leaves_abbreviated_date_range_and_salary_alone():
     assert redact_contact_details("2019-22 600000") == "2019-22 600000"
 
 
+def test_redacts_phones_next_to_salary_or_score_text():
+    for text in (
+        "Expected CTC: 12 LPA. Phone: 9876543210",
+        "9876543210\nExpected CTC: 15 LPA",
+        "Attendance: 95%\nPhone: 9876543210",
+        "Mobile: 9876543210; Salary: 12 LPA",
+        "Mark Thomas\n+91 98765 43210",
+        "Name: Mark; Mobile: 9876543210",
+    ):
+        out = redact_contact_details(text)
+        assert "[phone]" in out, text
+        assert "9876543210" not in out, text
+        assert "98765 43210" not in out, text
+
+
+def test_leaves_prose_salary_ranges_alone():
+    for text in (
+        "My expected compensation for the role on a monthly basis is roughly 50000-80000",
+        "Annual fixed pay as discussed with HR during the call: 50000-80000",
+        "Expected salary (annual, in hand, after taxes): 50000-80000",
+    ):
+        assert redact_contact_details(text) == text, text
+
+
 def test_phone_does_not_span_lines():
     out = redact_contact_details("9876543210\n2019")
     assert "[phone]" in out

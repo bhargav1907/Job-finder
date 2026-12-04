@@ -12,7 +12,7 @@ from tests.factories import make_job, make_profile
 def test_prompt_version_includes_provider_model_and_card_length():
     assert (
         prompt_version("lfm3:1.7b", provider="ollama", description_chars=200)
-        == "rerank-v1@ollama/lfm3:1.7b#200"
+        == "rerank-v2@ollama/lfm3:1.7b#200"
     )
     assert (
         prompt_version(
@@ -20,7 +20,7 @@ def test_prompt_version_includes_provider_model_and_card_length():
             provider="openai:api.groq.com",
             description_chars=200,
         )
-        == "rerank-v1@openai:api.groq.com/openai/gpt-oss-120b#200"
+        == "rerank-v2@openai:api.groq.com/openai/gpt-oss-120b#200"
     )
     assert (
         prompt_version("lfm3:1.7b", provider="ollama", description_chars=120)

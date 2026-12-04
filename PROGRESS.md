@@ -21,7 +21,7 @@
   degraded. Remote parsing now redacts email, phone, profile links, and labelled
   address lines before the call (verified on a real resume: 7,047→6,589 chars, both
   contact fields gone). The rerank card carries structured fit signals only; the
-  free-text summary and identity fields are omitted. Backend `pytest` (177 passed,
+  free-text summary and identity fields are omitted. Backend `pytest` (179 passed,
   3 skipped).
 - **Next:** M6 — tests/docs. Source expansion and multi-country support are post-V1;
   see `docs/FUTURE.md`.
@@ -65,7 +65,7 @@
     backfilling unused slots from the other list. Only that visible pool is reranked.
     Scores blend 0.7 × LLM fit with 0.3 × retrieval.
 11. **Rerank cache keys include provider and model.** `prompt_version` is
-    `rerank-v1@<provider>/<model>` (for example `rerank-v1@openai:api.groq.com/gpt-oss-120b`);
+    `rerank-v2@<provider>/<model>` (for example `rerank-v2@openai:api.groq.com/gpt-oss-120b`);
     change it with the provider, model, or prompt. SQLite BLOBs and in-memory numpy are
     enough until the Postgres + pgvector migration.
 12. **`data/boards.json` is the only live board list.** Adapters never invent a host;

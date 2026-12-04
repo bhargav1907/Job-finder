@@ -30,10 +30,16 @@ _YEAR = re.compile(
     r"|\b(?:19|20)\d{2}\b"
 )
 _YEAR_SPLIT = re.compile(f"({_YEAR.pattern})")
-# Numeric runs near these words are pay or academic data, not contact numbers.
+# Numeric runs on a line with these words are pay or academic data. The check
+# is line-local so a phone on the next line is never suppressed.
 _CONTEXT = re.compile(
     r"(?i)\b(?:salary|pay|ctc|compensation|stipend|expected|expecting|lpa|"
-    r"inr|usd|marks?|scores?|cgpa|gpa|sat|gre|percentage|percent)\b|[₹$%]"
+    r"inr|usd|scores?|cgpa|gpa|sat|gre|percentage|percent)\b"
+    r"|\bmarks?\s*:|[₹$%]"
+)
+# An explicit contact label outranks a pay/academic cue on the same line.
+_CONTACT = re.compile(
+    r"(?i)\b(?:phone|mobile|tel|telephone|contact|whatsapp|ph)\b"
 )
 _ADDRESS = re.compile(
     r"(?im)^[ \t]*(?:permanent|current|home|residential|postal)?[ \t]*"
@@ -85,10 +91,25 @@ def _redact_segment(segment: str) -> str:
     return "".join(out)
 
 
+def _is_strong(run: str) -> bool:
+    """A contiguous 10-14 digit number or a leading + is unambiguous."""
+    if run.lstrip().startswith("+"):
+        return True
+    return any(10 <= len(group) <= 14 for group in _GROUPS.findall(run))
+
+
+def _line_text(match: re.Match) -> str:
+    start = match.string.rfind("\n", 0, match.start()) + 1
+    end = match.string.find("\n", match.end())
+    if end == -1:
+        end = len(match.string)
+    return match.string[start:end]
+
+
 def _redact_run(match: re.Match) -> str:
     run = match.group()
-    window = match.string[max(0, match.start() - 40) : match.end() + 40]
-    if _CONTEXT.search(window):
+    line = _line_text(match)
+    if not _is_strong(run) and not _CONTACT.search(line) and _CONTEXT.search(line):
         return run
     parts = _YEAR_SPLIT.split(run)
     for index in range(0, len(parts), 2):

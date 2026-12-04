@@ -12,7 +12,7 @@ from ..llm.client import LLMClient, LLMError, LLMResponseError
 from ..models import Job, Match, Resume
 from ..schemas import ResumeProfile
 
-PROMPT_PREFIX = "rerank-v1"
+PROMPT_PREFIX = "rerank-v2"
 
 RERANK_SCHEMA = {
     "type": "object",
