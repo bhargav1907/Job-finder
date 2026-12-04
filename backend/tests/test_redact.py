@@ -81,25 +81,38 @@ def test_leaves_numeric_salary_ranges_alone():
         "Expected 1200000 - 1800000 INR",
         "Salary: 500000-800000",
         "Stipend 300000-420000",
+        "Salary: 50000-80000 INR",
+        "Pay: 80000-120000",
+        "Salary: USD 60000-90000",
     ):
         assert redact_contact_details(text) == text, text
 
 
 def test_redacts_adjacent_phone_numbers():
-    out = redact_contact_details("Mobile: 98765 43210 / 98765 43211")
-    assert "98765" not in out
-    assert out.count("[phone]") == 2
+    for text in (
+        "Mobile: 98765 43210 / 98765 43211",
+        "Ph: 9876543210 / 9876543211",
+        "Phone: (+91 98765 43210) / (080 1234 5678)",
+        "Mobile: 9876543210 9876543211",
+        "Mobile: 98765 43210  98765 43211",
+    ):
+        out = redact_contact_details(text)
+        assert "98765" not in out, text
+        assert out.count("[phone]") == 2, text
 
-    out = redact_contact_details("Ph: 9876543210 / 9876543211")
-    assert out.count("[phone]") == 2
 
-    out = redact_contact_details("Phone: (+91 98765 43210) / (080 1234 5678)")
-    assert out.count("[phone]") == 2
+def test_keeps_dates_beside_a_phone():
+    out = redact_contact_details("2019-2023 9876543210")
+    assert "2019-2023" in out
+    assert "9876543210" not in out
+    assert "[phone]" in out
 
 
 def test_leaves_short_number_lists_alone():
     for text in (
         "Marks: 90 85 78 92 88 95",
+        "Marks: 90 85 78 92 88 100",
+        "SAT 1450 1500 1380",
         "10 20 30 40 50",
         "1 2 3 4 5 6 7 8 9 0",
     ):

@@ -18,18 +18,22 @@ _PROFILE_URL = re.compile(
     r"(?:[\w-]+\.)*github\.io)(?:/\S+)?",
     re.IGNORECASE,
 )
-# Candidate contact blocks start and end with a digit and allow the separators
-# people actually use: space, tab, dot, slash, hyphen, en/em dash, parentheses.
-# Newlines are deliberately excluded so two numbers on separate lines stay
-# separate.
-_PHONE = re.compile(r"(?<![\d(])\(?\+?\d[ \t\d()./\-–—]{7,}\d\)?(?![\d)])")
+# A run of digits and the separators people use in contact numbers. Newlines
+# are excluded so two numbers on separate lines stay separate.
+_RUN = re.compile(r"(?<![\d])\+?[ \t\d()./\-–—]{7,}\d(?![\d])")
 _GROUPS = re.compile(r"\d+")
 # Years and year ranges are not contact information. They are removed only to
-# decide whether a digit block is a phone; the original text is left untouched.
+# decide whether a run is a phone; the original text is left untouched.
 _YEAR = re.compile(
     r"\b(?:19|20)\d{2}\s*[-–—/]\s*(?:19|20)\d{2}\b"
     r"|\b(?:19|20)\d{2}\s*[-–—/]\s*\d{2}\b"
     r"|\b(?:19|20)\d{2}\b"
+)
+_YEAR_SPLIT = re.compile(f"({_YEAR.pattern})")
+# Numeric runs near these words are pay or academic data, not contact numbers.
+_CONTEXT = re.compile(
+    r"(?i)\b(?:salary|pay|ctc|compensation|stipend|expected|expecting|lpa|"
+    r"inr|usd|marks?|scores?|cgpa|gpa|sat|gre|percentage|percent)\b|[₹$%]"
 )
 _ADDRESS = re.compile(
     r"(?im)^[ \t]*(?:permanent|current|home|residential|postal)?[ \t]*"
@@ -37,35 +41,59 @@ _ADDRESS = re.compile(
 )
 
 
-def _redact_candidate(candidate: str) -> str:
-    groups = _GROUPS.findall(candidate)
-    total = sum(len(group) for group in groups)
+def _phone_like(sizes: list[int]) -> bool:
+    total = sum(sizes)
     if not 10 <= total <= 14:
-        return candidate
-    # Salary ranges have two six-or-seven digit components (1200000-1800000);
-    # a phone has at most one long group (an area code or a contiguous number).
-    if sum(1 for group in groups if len(group) >= 6) >= 2:
-        return candidate
-    # Grade and other short-number lists (90 85 78 92 88 95) have no long group.
-    if len(groups) >= 3 and all(len(group) <= 2 for group in groups):
-        return candidate
-    # A date range plus a nearby number can reach ten digits; ignore years.
-    outside_years = re.sub(r"\D", "", _YEAR.sub("", candidate))
-    if len(outside_years) < 7:
-        return candidate
-    return "[phone]"
+        return False
+    # A salary range has two six-or-more digit components; a phone has at most
+    # one long group (an area code or a contiguous number).
+    if sum(1 for size in sizes if size >= 6) >= 2:
+        return False
+    # Grade and other short-number lists have no long group.
+    if len(sizes) >= 3 and all(size <= 3 for size in sizes):
+        return False
+    return True
 
 
-def _redact_phone(match: re.Match) -> str:
-    candidate = match.group()
-    total = sum(len(group) for group in _GROUPS.findall(candidate))
-    if total > 14:
-        # Two numbers joined by a slash or a wide gap ("primary / alternate")
-        # arrive as one block; redact each side instead of rejecting the span.
-        parts = re.split(r"[ \t]*/[ \t]*|[ \t]{2,}", candidate)
-        if len(parts) > 1:
-            return " / ".join(_redact_candidate(part) for part in parts)
-    return _redact_candidate(candidate)
+def _redact_segment(segment: str) -> str:
+    groups = list(_GROUPS.finditer(segment))
+    if not groups:
+        return segment
+
+    out: list[str] = []
+    cursor = 0
+    index = 0
+    while index < len(groups):
+        found = None
+        total = 0
+        for end in range(index, len(groups)):
+            total += len(groups[end].group())
+            if total > 14:
+                break
+            sizes = [len(group.group()) for group in groups[index : end + 1]]
+            if 10 <= total <= 14 and _phone_like(sizes):
+                found = end
+                break
+        if found is None:
+            index += 1
+            continue
+        out.append(segment[cursor : groups[index].start()])
+        out.append("[phone]")
+        cursor = groups[found].end()
+        index = found + 1
+    out.append(segment[cursor:])
+    return "".join(out)
+
+
+def _redact_run(match: re.Match) -> str:
+    run = match.group()
+    window = match.string[max(0, match.start() - 40) : match.end() + 40]
+    if _CONTEXT.search(window):
+        return run
+    parts = _YEAR_SPLIT.split(run)
+    for index in range(0, len(parts), 2):
+        parts[index] = _redact_segment(parts[index])
+    return "".join(parts)
 
 
 def redact_contact_details(text: str) -> str:
@@ -73,5 +101,5 @@ def redact_contact_details(text: str) -> str:
     text = _EMAIL.sub("[email]", text)
     text = _URL.sub("[link]", text)
     text = _PROFILE_URL.sub("[link]", text)
-    text = _PHONE.sub(_redact_phone, text)
+    text = _RUN.sub(_redact_run, text)
     return _ADDRESS.sub("[address]", text)

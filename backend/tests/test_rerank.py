@@ -95,26 +95,7 @@ def test_resume_card_keeps_the_salary_field():
     assert "[phone]" not in card
 
 
-def test_resume_card_handles_name_variants_without_mangling_words():
-    upper = make_profile().model_copy(
-        update={"summary": "PRIYA SHARMA is a data scientist."}
-    )
-    assert "PRIYA" not in _resume_card(upper)
-
-    first = make_profile().model_copy(
-        update={"summary": "Priya is a data scientist."}
-    )
-    assert "Priya" not in _resume_card(first)
-
-    short = make_profile().model_copy(
-        update={"name": "Bo", "summary": "Bootstrap and algorithms engineer."}
-    )
-    card = _resume_card(short)
-    assert "Bootstrap" in card
-    assert "algorithms" in card
-
-
-def test_resume_card_redacts_contact_details_in_the_summary():
+def test_resume_card_omits_free_text_and_identity():
     profile = make_profile().model_copy(
         update={
             "summary": (
@@ -124,14 +105,12 @@ def test_resume_card_redacts_contact_details_in_the_summary():
         }
     )
     card = _resume_card(profile)
-    assert "Priya Sharma" not in card
+    assert "Summary:" not in card
+    assert "Priya" not in card
     assert "priya@example.com" not in card
     assert "98765" not in card
     assert "linkedin.com/in" not in card
-    assert "[name]" in card
-    assert "[email]" in card
-    assert "[phone]" in card
-    assert "[link]" in card
+    assert "python" in card
 
 
 import re

@@ -20,8 +20,9 @@
   `json_schema`, because plain JSON mode let Groq invent `JOB N` keys and every batch
   degraded. Remote parsing now redacts email, phone, profile links, and labelled
   address lines before the call (verified on a real resume: 7,047→6,589 chars, both
-  contact fields gone). The rerank card replaces the candidate's name with `[name]` and
-  redacts contact details. Backend `pytest` (177 passed, 3 skipped).
+  contact fields gone). The rerank card carries structured fit signals only; the
+  free-text summary and identity fields are omitted. Backend `pytest` (177 passed,
+  3 skipped).
 - **Next:** M6 — tests/docs. Source expansion and multi-country support are post-V1;
   see `docs/FUTURE.md`.
 - **Then:** Postgres + pgvector migration.

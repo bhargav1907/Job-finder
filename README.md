@@ -14,12 +14,11 @@ preferences, and get ranked roles with a fit score, reasons, and skill gaps.
 Parsing runs on the local Ollama model. Reranking is local by default, but can
 use any OpenAI-compatible provider; the commented `LLM_RERANK_*` block in
 `env.example` shows a Groq configuration. When it is set, only a bounded card
-(summary, roles, skills, locations, pay, recent titles, and short job cards)
-leaves the machine. The card has no name, email, or phone fields; the
-candidate's name is replaced with `[name]` and contact details are redacted
-before sending. If parsing is ever pointed at a remote provider, contact
-details are redacted first. No cloud key is required for the default local
-setup.
+of structured fit signals (roles, skills, locations, pay, recent titles) and
+short job cards leaves the machine. The card omits the free-text summary and
+has no name, email, or phone fields. If parsing is ever pointed at a remote
+provider, contact details are redacted first. No cloud key is required for the
+default local setup.
 
 ## Quickstart
 
@@ -58,10 +57,9 @@ Three bounded stages, so cost stays flat as the corpus grows:
 ## Data handling
 
 - Parsing is local (`qwen3:4b`).
-- Reranking is local by default. With `LLM_RERANK_*` set, only a bounded card
-  (summary, roles, skills, locations, pay, recent titles, and short job cards)
-  is sent. The candidate's name becomes `[name]` and contact details are
-  redacted; no name, email, or phone fields are included.
+- Reranking is local by default. With `LLM_RERANK_*` set, only structured fit
+  signals (roles, skills, locations, pay, recent titles) and short job cards are
+  sent. The free-text summary and identity fields are omitted.
 - Before any remote parse, `backend/app/services/redact.py` removes email,
   phone, profile links, and labelled address lines.
 - Seed jobs are demo data and the UI carries a "Demo data" badge; the API never
