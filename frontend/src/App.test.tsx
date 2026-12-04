@@ -22,7 +22,7 @@ const EMPTY_RESULTS = {
   limit: 30,
   retrieval_version: 'v1',
   rerank_status: 'ok' as const,
-  rerank_version: 'rerank-v1@lfm3:1.7b',
+  rerank_version: 'rerank-v2@lfm3:1.7b',
 }
 
 function renderApp() {

@@ -31,15 +31,22 @@ _YEAR = re.compile(
 )
 _YEAR_SPLIT = re.compile(f"({_YEAR.pattern})")
 # Numeric runs on a line with these words are pay or academic data. The check
-# is line-local so a phone on the next line is never suppressed.
-_CONTEXT = re.compile(
+# is line-local so a phone on the next line is never suppressed. Academic
+# labels also count on the previous line, because a score list often wraps.
+_PAY = re.compile(
     r"(?i)\b(?:salary|pay|ctc|compensation|stipend|expected|expecting|lpa|"
-    r"inr|usd|scores?|cgpa|gpa|sat|gre|percentage|percent)\b"
-    r"|\bmarks?\s*:|[₹$%]"
+    r"inr|usd)\b|[₹$]"
 )
-# An explicit contact label outranks a pay/academic cue on the same line.
+_ACADEMIC = re.compile(
+    r"(?i)\b(?:marks|scores?|cgpa|gpa|sat|gre|percentage|percent)\b"
+    r"|\bmarks?\s*:|%"
+)
+# An explicit contact label outranks a pay/academic cue on the same line. The
+# `ph` abbreviation only counts when a number follows, so "Ph.D." is not a
+# phone label.
 _CONTACT = re.compile(
-    r"(?i)\b(?:phone|mobile|tel|telephone|contact|whatsapp|ph)\b"
+    r"(?i)\b(?:phone|mobile|mob|cell|landline|tel|telephone|contact|whatsapp)\b"
+    r"|\bph\b\s*[:.#-]?\s*(?=\+?\d)"
 )
 _ADDRESS = re.compile(
     r"(?im)^[ \t]*(?:permanent|current|home|residential|postal)?[ \t]*"
@@ -106,11 +113,24 @@ def _line_text(match: re.Match) -> str:
     return match.string[start:end]
 
 
+def _previous_line(match: re.Match) -> str:
+    end = match.string.rfind("\n", 0, match.start())
+    if end == -1:
+        return ""
+    start = match.string.rfind("\n", 0, end) + 1
+    return match.string[start:end]
+
+
 def _redact_run(match: re.Match) -> str:
     run = match.group()
     line = _line_text(match)
-    if not _is_strong(run) and not _CONTACT.search(line) and _CONTEXT.search(line):
-        return run
+    if not _is_strong(run) and not _CONTACT.search(line):
+        if (
+            _PAY.search(line)
+            or _ACADEMIC.search(line)
+            or _ACADEMIC.search(_previous_line(match))
+        ):
+            return run
     parts = _YEAR_SPLIT.split(run)
     for index in range(0, len(parts), 2):
         parts[index] = _redact_segment(parts[index])

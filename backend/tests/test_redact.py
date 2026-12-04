@@ -147,6 +147,27 @@ def test_leaves_prose_salary_ranges_alone():
         assert redact_contact_details(text) == text, text
 
 
+def test_redacts_common_indian_phone_labels():
+    for text, number in (
+        ("Mob: 98765 43210, Expected CTC 12 LPA", "98765 43210"),
+        ("Cell: 98765 43210; Expected CTC 12 LPA", "98765 43210"),
+        ("Landline: 040-23456789, Expected CTC 12 LPA", "040-23456789"),
+    ):
+        out = redact_contact_details(text)
+        assert "[phone]" in out, text
+        assert number not in out, text
+
+
+def test_keeps_wrapped_score_labels():
+    for text in ("SAT\n1450 1500 1380", "Marks\n1234 5678 90"):
+        assert redact_contact_details(text) == text, text
+
+
+def test_phd_does_not_count_as_a_phone_label():
+    text = "Ph.D., 2018-2022, expected 50000-80000"
+    assert redact_contact_details(text) == text
+
+
 def test_phone_does_not_span_lines():
     out = redact_contact_details("9876543210\n2019")
     assert "[phone]" in out
