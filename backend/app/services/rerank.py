@@ -12,7 +12,7 @@ from ..llm.client import LLMClient, LLMError, LLMResponseError
 from ..models import Job, Match, Resume
 from ..schemas import ResumeProfile
 
-PROMPT_PREFIX = "rerank-v1"
+PROMPT_PREFIX = "rerank-v2"
 
 RERANK_SCHEMA = {
     "type": "object",
@@ -136,9 +136,10 @@ def _resume_card(profile: ResumeProfile) -> str:
         salary = f"{low}-{high} {profile.currency}"
     skills = ", ".join(profile.canonical_skills[:12]) or "none"
     recent = "; ".join(role.title for role in profile.experience[:2]) or "none"
+    # Structured fit signals only. The free-text summary and identity fields are
+    # deliberately excluded so a hosted reranker never receives candidate PII.
     card = (
         f"RESUME\n"
-        f"Summary: {profile.summary[:200]}\n"
         f"Experience: {profile.total_years_experience} years, {profile.seniority}\n"
         f"Target roles: {roles}\n"
         f"Locations: {locations} (remote ok: {'yes' if profile.remote_ok else 'no'})\n"

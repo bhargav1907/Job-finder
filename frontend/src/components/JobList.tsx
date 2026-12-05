@@ -31,7 +31,9 @@ function RankingProgress({ label }: { label: string }) {
       <p className="text-[12px] text-muted" role="status">
         {label}
         {elapsed > 2 ? (
-          <span aria-hidden="true"> · {elapsed}s</span>
+          <span className="font-data" aria-hidden="true">
+            , {elapsed}s
+          </span>
         ) : (
           '…'
         )}
@@ -83,6 +85,13 @@ export function JobList({
   const rows = [...known, ...unstated]
   const selected = rows.find((item) => item.job.id === selectedJobId)
   const total = rows.length
+  const [animateRows, setAnimateRows] = useState(true)
+
+  useEffect(() => {
+    if (!animateRows || total === 0) return
+    const timer = window.setTimeout(() => setAnimateRows(false), 420)
+    return () => window.clearTimeout(timer)
+  }, [animateRows, total])
 
   function handleKeyDown(
     event: KeyboardEvent<HTMLLIElement>,
@@ -112,14 +121,14 @@ export function JobList({
 
   if (error) {
     return (
-      <div className="mt-4 border-l-2 border-rust pl-4">
-        <p role="alert" className="text-[13px] text-rust">
+      <div className="mt-4 border border-line border-l-2 border-l-danger px-4 py-3">
+        <p role="alert" className="text-[13px] text-danger">
           {error}
         </p>
         <button
           type="button"
           onClick={onRetry}
-          className="mt-3 border border-line-strong px-3 py-1.5 text-[12px] text-ink transition-colors hover:border-brass hover:text-brass-strong"
+          className="mt-3 border border-line-strong px-3 py-1.5 text-[12px] text-ink transition-colors hover:border-accent hover:text-accent-strong max-md:min-h-11"
         >
           Retry
         </button>
@@ -132,7 +141,7 @@ export function JobList({
       <div className="mt-6 border-t border-line pt-6">
         {activeCount > 0 ? (
           <>
-            <p className="font-display text-xl leading-tight">
+            <p className="font-display text-2xl leading-[1.15] tracking-[-0.015em]">
               No roles match these filters.
             </p>
             <p className="mt-2 text-[13px] text-muted">
@@ -141,20 +150,20 @@ export function JobList({
             <button
               type="button"
               onClick={onClearFilters}
-              className="mt-4 border border-brass px-3 py-1.5 text-[12px] text-brass-strong transition-colors hover:bg-brass hover:text-desk"
+              className="mt-4 border border-accent px-3 py-1.5 text-[12px] text-accent-strong transition-colors hover:bg-accent hover:text-desk max-md:min-h-11"
             >
               Clear filters
             </button>
           </>
         ) : (
           <>
-            <p className="font-display text-xl leading-tight">
+            <p className="font-display text-2xl leading-[1.15] tracking-[-0.015em]">
               No openings loaded.
             </p>
             <p className="mt-2 text-[13px] text-muted">
               Load the demo corpus from the backend:
             </p>
-            <code className="mt-2 block border border-line px-3 py-2 font-data text-[12px] text-muted">
+            <code className="mt-3 block border border-line bg-sunken px-3 py-2 font-data text-[12px] text-muted">
               python -m app.cli ingest
             </code>
           </>
@@ -175,20 +184,22 @@ export function JobList({
         </div>
       ) : null}
 
-      <p className="mt-2 text-[11px] text-faint" aria-live="polite">
+      <p className="mt-2 font-data text-[11.5px] text-faint" aria-live="polite">
         {total} {total === 1 ? 'role' : 'roles'} shown
       </p>
 
       {known.length > 0 ? (
-        <section className="mt-4" aria-labelledby="known-pay-heading">
-          <div className="flex items-baseline justify-between border-b border-line-strong pb-1.5">
+        <section className="mt-5" aria-labelledby="known-pay-heading">
+          <div className="flex items-baseline justify-between border-b border-line-strong pb-2">
             <h2
               id="known-pay-heading"
-              className="text-[12px] font-medium text-ink"
+              className="font-data text-[11.5px] font-normal text-ink"
             >
               With listed pay
             </h2>
-            <span className="text-[11px] text-faint">{known.length}</span>
+            <span className="font-data text-[11px] text-faint">
+              {known.length}
+            </span>
           </div>
           <ul>
             {known.map((item, index) => (
@@ -197,6 +208,7 @@ export function JobList({
                 item={item}
                 rank={index + 1}
                 selected={item.job.id === selectedJobId}
+                animate={animateRows}
                 onSelect={onSelect}
                 onKeyDown={(event) => handleKeyDown(event, item.job.id)}
                 rowRef={(element) => {
@@ -210,15 +222,17 @@ export function JobList({
       ) : null}
 
       {unstated.length > 0 ? (
-        <section className="mt-6" aria-labelledby="unstated-pay-heading">
-          <div className="flex items-baseline justify-between border-b border-line-strong pb-1.5">
+        <section className="mt-8" aria-labelledby="unstated-pay-heading">
+          <div className="flex items-baseline justify-between border-b border-line-strong pb-2">
             <h2
               id="unstated-pay-heading"
-              className="text-[12px] font-medium text-ink"
+              className="font-data text-[11.5px] font-normal text-ink"
             >
               Pay not stated
             </h2>
-            <span className="text-[11px] text-faint">{unstated.length}</span>
+            <span className="font-data text-[11px] text-faint">
+              {unstated.length}
+            </span>
           </div>
           <ul>
             {unstated.map((item, index) => (
@@ -227,6 +241,7 @@ export function JobList({
                 item={item}
                 rank={known.length + index + 1}
                 selected={item.job.id === selectedJobId}
+                animate={animateRows}
                 onSelect={onSelect}
                 onKeyDown={(event) => handleKeyDown(event, item.job.id)}
                 rowRef={(element) => {

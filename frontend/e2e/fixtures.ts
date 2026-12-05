@@ -366,7 +366,7 @@ export const recommendations: RecommendationList = {
   limit: 30,
   retrieval_version: 'v1',
   rerank_status: 'ok',
-  rerank_version: 'rerank-v1@lfm3:1.7b',
+  rerank_version: 'rerank-v2@lfm3:1.7b',
 }
 
 export async function installRoutes(page: Page): Promise<void> {

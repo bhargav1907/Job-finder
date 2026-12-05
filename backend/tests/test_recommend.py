@@ -154,9 +154,9 @@ def test_limit_scales_the_target(session, monkeypatch):
     assert (len(result.items), len(result.items_without_salary)) == (4, 2)
 
 
-def test_rerank_is_capped_per_salary_group_without_a_filter(session, monkeypatch):
-    # With no pay floor retrieval returns a single bucket, so the cap must be
-    # applied after splitting on whether pay is stated.
+def test_rerank_pool_is_the_visible_split_after_retrieval(session, monkeypatch):
+    # With no pay floor retrieval returns a single bucket, so the split and the
+    # rerank pool must be computed after retrieval and before the call.
     resume, _, unstated_jobs, paid, unknown = seed_partition(session, 25, 15)
     seen = {}
 
@@ -169,8 +169,10 @@ def test_rerank_is_capped_per_salary_group_without_a_filter(session, monkeypatch
                         lambda *a, **k: retrieval(paid + unknown, ()))
     monkeypatch.setattr("app.services.recommend.rerank_jobs", fake_rerank)
     recommend_jobs(session, resume)
-    assert len(seen["ids"]) == 35  # 20 with pay + 15 without
-    assert {job.id for job in unstated_jobs} <= set(seen["ids"])
+    assert len(seen["ids"]) == 30  # 20 with pay + 10 without
+    assert {c.job.id for c in paid[:20]} <= set(seen["ids"])
+    assert {job.id for job in unstated_jobs[:10]} <= set(seen["ids"])
+    assert unstated_jobs[10].id not in seen["ids"]
 
 
 def test_small_limit_shrinks_the_rerank_pool(session, monkeypatch):
@@ -186,24 +188,12 @@ def test_small_limit_shrinks_the_rerank_pool(session, monkeypatch):
                         lambda *a, **k: retrieval(paid, unknown))
     monkeypatch.setattr("app.services.recommend.rerank_jobs", fake_rerank)
     recommend_jobs(session, resume, limit=1)
-    assert len(seen["ids"]) == 2  # one per salary group, not a full 20
+    assert len(seen["ids"]) == 1  # the single visible slot
 
 
-def test_unreranked_candidates_fall_back_to_retrieval(session, monkeypatch):
-    resume, _, _, paid, unknown = seed_partition(session, 25, 15)
-    reranked_jobs = [c.job for c in paid[:20] + unknown[:20]]
-
-    monkeypatch.setattr("app.services.recommend.retrieve_jobs",
-                        lambda *a, **k: retrieval(paid, unknown))
-    monkeypatch.setattr("app.services.recommend.rerank_jobs",
-                        lambda *a, **k: rerank_all(reranked_jobs))
-    result = recommend_jobs(session, resume)
-    assert (len(result.items), len(result.items_without_salary)) == (20, 10)
-    assert all(item.reranked for item in result.items)
-    assert all(item.reranked for item in result.items_without_salary)
-
-
-def test_visible_backfill_items_report_partial_and_rank_below_reranked(session, monkeypatch):
+def test_every_visible_item_is_reranked_when_the_provider_succeeds(
+    session, monkeypatch
+):
     resume, _, _, paid, unknown = seed_partition(session, 25, 3)
 
     def fake_rerank(*args, **kwargs):
@@ -213,9 +203,34 @@ def test_visible_backfill_items_report_partial_and_rank_below_reranked(session, 
                         lambda *a, **k: retrieval(paid, unknown))
     monkeypatch.setattr("app.services.recommend.rerank_jobs", fake_rerank)
     result = recommend_jobs(session, resume)
-    flags = [item.reranked for item in result.items]
-    assert flags == [True] * 20 + [False] * 5
+    assert (len(result.items), len(result.items_without_salary)) == (25, 3)
+    assert all(item.reranked for item in result.items)
+    assert all(item.reranked for item in result.items_without_salary)
+    assert result.rerank_status == "ok"
+
+
+def test_missing_rerank_result_falls_back_and_reports_partial(session, monkeypatch):
+    resume, known_jobs, _, paid, unknown = seed_partition(session, 25, 0)
+    missing = known_jobs[-1]
+
+    def fake_rerank(*args, **kwargs):
+        jobs = args[2]
+        results = {
+            job.id: RerankResult(80, ["fits"], ["gap"], True)
+            for job in jobs
+            if job.id != missing.id
+        }
+        return RerankOutcome(results=results, status="partial")
+
+    monkeypatch.setattr("app.services.recommend.retrieve_jobs",
+                        lambda *a, **k: retrieval(paid))
+    monkeypatch.setattr("app.services.recommend.rerank_jobs", fake_rerank)
+    result = recommend_jobs(session, resume)
     assert result.rerank_status == "partial"
+    item = next(item for item in result.items if item.job.id == missing.id)
+    assert item.reranked is False
+    assert item.score == 50.0
+    assert result.items[-1].job.id == missing.id
 
 
 def test_degraded_item_uses_retrieval_score_and_empty_explanations(session, monkeypatch):

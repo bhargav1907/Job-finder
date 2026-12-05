@@ -7,6 +7,7 @@ interface FilterPanelProps {
   onChange: (next: FilterState) => void
   onClear: () => void
   activeCount: number
+  variant?: 'rail' | 'strip'
 }
 
 const EXPERIENCE = [
@@ -25,28 +26,41 @@ export function FilterPanel({
   onChange,
   onClear,
   activeCount,
+  variant = 'rail',
 }: FilterPanelProps) {
   const update = (patch: Partial<FilterState>) =>
     onChange({ ...filters, ...patch })
 
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="font-display text-lg leading-none">Refine</p>
-        {activeCount > 0 ? (
-          <button
-            type="button"
-            onClick={onClear}
-            className="text-[11px] text-muted underline decoration-line-strong underline-offset-2 transition-colors hover:text-ink"
-          >
-            Clear filters
-          </button>
-        ) : null}
-      </div>
+      {variant === 'rail' || activeCount > 0 ? (
+        <div className="flex items-baseline justify-between gap-3">
+          {variant === 'rail' ? (
+            <p className="text-[15px] font-medium leading-none">Refine</p>
+          ) : (
+            <span />
+          )}
+          {activeCount > 0 ? (
+            <button
+              type="button"
+              onClick={onClear}
+              className="text-[11px] text-muted underline decoration-line-strong underline-offset-2 transition-colors hover:text-ink"
+            >
+              Clear filters
+            </button>
+          ) : null}
+        </div>
+      ) : null}
 
-      <div className="mt-4 space-y-4">
+      <div
+        className={`filter-fields ${
+          variant === 'strip' ? 'filter-fields-strip' : ''
+        }`}
+      >
         <div className="filter-field">
-          <label htmlFor={`${idPrefix}-role`}>Role</label>
+          <label htmlFor={`${idPrefix}-role`} className="font-data">
+            Role
+          </label>
           <input
             id={`${idPrefix}-role`}
             className="filter-input"
@@ -58,7 +72,9 @@ export function FilterPanel({
         </div>
 
         <div className="filter-field">
-          <label htmlFor={`${idPrefix}-location`}>Location</label>
+          <label htmlFor={`${idPrefix}-location`} className="font-data">
+            Location
+          </label>
           <input
             id={`${idPrefix}-location`}
             className="filter-input"
@@ -70,7 +86,9 @@ export function FilterPanel({
         </div>
 
         <div className="filter-field">
-          <label htmlFor={`${idPrefix}-experience`}>Experience</label>
+          <label htmlFor={`${idPrefix}-experience`} className="font-data">
+            Experience
+          </label>
           <div className="filter-select-wrap">
             <select
               id={`${idPrefix}-experience`}
@@ -91,11 +109,13 @@ export function FilterPanel({
         </div>
 
         <div className="filter-field">
-          <label htmlFor={`${idPrefix}-salary`}>Minimum pay</label>
+          <label htmlFor={`${idPrefix}-salary`} className="font-data">
+            Minimum pay
+          </label>
           <div className="relative">
             <input
               id={`${idPrefix}-salary`}
-              className="filter-input pr-10"
+              className="filter-input"
               type="number"
               min="0"
               inputMode="numeric"
@@ -103,16 +123,16 @@ export function FilterPanel({
               onChange={(event) => update({ salaryMin: event.target.value })}
               placeholder="Any"
             />
-            <span className="filter-suffix">LPA</span>
+            <span className="filter-suffix font-data">LPA</span>
           </div>
         </div>
 
-        <label className="flex items-center gap-2 text-[12px] text-muted">
+        <label className="filter-check flex items-center gap-2 text-[12px] text-muted">
           <input
             type="checkbox"
             checked={filters.remote}
             onChange={(event) => update({ remote: event.target.checked })}
-            style={{ accentColor: 'var(--color-brass)' }}
+            style={{ accentColor: 'var(--color-accent)' }}
           />
           Remote only
         </label>

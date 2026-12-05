@@ -12,7 +12,7 @@ from tests.factories import make_job, make_profile
 def test_prompt_version_includes_provider_model_and_card_length():
     assert (
         prompt_version("lfm3:1.7b", provider="ollama", description_chars=200)
-        == "rerank-v1@ollama/lfm3:1.7b#200"
+        == "rerank-v2@ollama/lfm3:1.7b#200"
     )
     assert (
         prompt_version(
@@ -20,7 +20,7 @@ def test_prompt_version_includes_provider_model_and_card_length():
             provider="openai:api.groq.com",
             description_chars=200,
         )
-        == "rerank-v1@openai:api.groq.com/openai/gpt-oss-120b#200"
+        == "rerank-v2@openai:api.groq.com/openai/gpt-oss-120b#200"
     )
     assert (
         prompt_version("lfm3:1.7b", provider="ollama", description_chars=120)
@@ -83,6 +83,33 @@ def test_resume_card_is_bounded():
     card = _resume_card(make_profile())
     assert len(card) <= 800
     assert "1.5 years" in card
+    assert "python" in card
+
+
+def test_resume_card_keeps_the_salary_field():
+    profile = make_profile().model_copy(
+        update={"salary_min": 1_200_000, "salary_max": 1_800_000}
+    )
+    card = _resume_card(profile)
+    assert "Salary expectation: 1200000-1800000 INR" in card
+    assert "[phone]" not in card
+
+
+def test_resume_card_omits_free_text_and_identity():
+    profile = make_profile().model_copy(
+        update={
+            "summary": (
+                "Priya Sharma | priya@example.com | +91 98765 43210 | "
+                "linkedin.com/in/priya"
+            )
+        }
+    )
+    card = _resume_card(profile)
+    assert "Summary:" not in card
+    assert "Priya" not in card
+    assert "priya@example.com" not in card
+    assert "98765" not in card
+    assert "linkedin.com/in" not in card
     assert "python" in card
 
 

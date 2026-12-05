@@ -22,28 +22,30 @@ export function CandidateStrip({
   const profile = resume.profile
 
   return (
-    <div className="border-b border-line bg-sunken px-4 py-3 sm:px-6">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="font-display text-xl leading-tight">
-          {profile.name}
-        </span>
-        <span className="text-[11px] text-faint">
-          {formatYears(profile.total_years_experience)},{' '}
-          {profile.location || 'Location not stated'}
-        </span>
-      </div>
-
-      <details className="mt-2">
-        <summary className="candidate-refine-summary cursor-pointer text-[12px] text-muted transition-colors hover:text-ink">
-          <ChevronDownIcon className="h-3.5 w-3.5" />
-          Refine
-          {activeCount > 0 ? (
-            <span className="ml-1.5 text-faint">({activeCount})</span>
-          ) : null}
+    <div className="border-b border-line bg-sunken px-4 sm:px-5">
+      <details>
+        <summary className="candidate-refine-summary">
+          <span className="min-w-0">
+            <span className="block text-[15px] font-medium leading-tight">
+              {profile.name}
+            </span>
+            <span className="mt-0.5 block font-data text-[11px] text-faint">
+              {formatYears(profile.total_years_experience)},{' '}
+              {profile.location || 'Location not stated'}
+            </span>
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1.5 font-data text-[11px] text-muted">
+            Refine
+            {activeCount > 0 ? (
+              <span className="text-faint">({activeCount})</span>
+            ) : null}
+            <ChevronDownIcon className="h-3.5 w-3.5" />
+          </span>
         </summary>
-        <div className="mt-4 max-w-sm pb-2">
+        <div className="pb-4">
           <FilterPanel
             idPrefix="strip"
+            variant="strip"
             filters={filters}
             onChange={onChange}
             onClear={onClear}

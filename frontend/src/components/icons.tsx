@@ -16,16 +16,6 @@ function base(props: IconProps) {
   }
 }
 
-export function FolderMark(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <path d="M3.25 7.25h5.1l1.55 2.1h10.85v9.4H3.25z" />
-      <path d="M3.25 7.25v-2h5.1l1.55 2" />
-      <path d="M6.6 12h10.8" strokeOpacity=".55" />
-    </svg>
-  )
-}
-
 export function SunIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

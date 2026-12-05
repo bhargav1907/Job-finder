@@ -5,6 +5,7 @@ import {
 } from '../lib/format'
 import type { RecommendationItem } from '../types'
 import { FitSeal } from './FitSeal'
+import { StatusNote } from './StatusNote'
 import { ArrowLeftIcon, ExternalIcon } from './icons'
 
 interface JobDetailProps {
@@ -22,7 +23,7 @@ export function JobDetail({ item, onBack }: JobDetailProps) {
         <button
           type="button"
           onClick={onBack}
-          className="mb-4 inline-flex items-center gap-1.5 text-[12px] text-muted transition-colors hover:text-ink md:hidden"
+          className="mb-4 inline-flex min-h-11 items-center gap-1.5 text-[12px] text-muted transition-colors hover:text-ink md:hidden"
         >
           <ArrowLeftIcon className="h-3.5 w-3.5" />
           Back to shortlist
@@ -31,18 +32,20 @@ export function JobDetail({ item, onBack }: JobDetailProps) {
 
       <header className="flex items-start justify-between gap-5 border-b border-line-strong pb-5">
         <div className="min-w-0">
-          <p className="text-[11px] text-faint">{job.company}</p>
-          <h2 className="mt-1 font-display text-[30px] leading-[1.08] tracking-[-0.01em]">
+          <p className="break-words font-data text-[10.5px] tracking-[0.04em] text-faint">
+            {job.company}
+          </p>
+          <h2 className="mt-1 break-words font-display text-[32px] leading-[1.08] tracking-[-0.02em] max-lg:text-[30px] max-md:text-[28px]">
             {job.title}
           </h2>
-          <p className="mt-2 text-[12px] text-muted">
+          <p className="mt-2 break-words text-[13px] text-muted">
             {job.location || 'Location not stated'}
           </p>
         </div>
         <FitSeal score={item.score} size="lg" />
       </header>
 
-      <dl className="case-ledger mt-4">
+      <dl className="case-facts">
         <div>
           <dt>Pay</dt>
           <dd>{formatSalary(job)}</dd>
@@ -55,12 +58,10 @@ export function JobDetail({ item, onBack }: JobDetailProps) {
           <dt>Field</dt>
           <dd>{formatRoleFamily(job.role_family)}</dd>
         </div>
-        {job.remote ? (
-          <div>
-            <dt>Work</dt>
-            <dd>Remote</dd>
-          </div>
-        ) : null}
+        <div>
+          <dt>Work</dt>
+          <dd>{job.remote ? 'Remote' : 'On-site'}</dd>
+        </div>
         {posted ? (
           <div>
             <dt>Posted</dt>
@@ -69,15 +70,16 @@ export function JobDetail({ item, onBack }: JobDetailProps) {
         ) : null}
       </dl>
 
-      <section className="mt-7">
+      <section className="mt-8">
         <h3 className="case-heading">Why this fits</h3>
         {!item.reranked ? (
-          <p className="mt-2 text-[13px] text-muted">
-            This role was ranked by retrieval only; no written explanation
-            yet.
-          </p>
+          <div className="mt-3">
+            <StatusNote tone="info" title="Ranked by retrieval only">
+              <p>No written explanation yet.</p>
+            </StatusNote>
+          </div>
         ) : item.reasons.length > 0 ? (
-          <ul className="case-list mt-2">
+          <ul className="case-list mt-3">
             {item.reasons.map((reason) => (
               <li key={reason}>{reason}</li>
             ))}
@@ -89,14 +91,14 @@ export function JobDetail({ item, onBack }: JobDetailProps) {
         )}
       </section>
 
-      <section className="mt-6">
+      <section className="mt-7">
         <h3 className="case-heading">What to build next</h3>
         {item.gaps.length > 0 ? (
-          <ul className="mt-2 flex flex-wrap gap-x-2 gap-y-1">
+          <ul className="mt-3 flex flex-wrap gap-2">
             {item.gaps.map((gap) => (
               <li
                 key={gap}
-                className="border border-line px-2 py-0.5 text-[12px] text-muted"
+                className="rounded-[2px] border border-line px-2 py-1 text-[12px] text-muted"
               >
                 {gap}
               </li>
@@ -107,7 +109,7 @@ export function JobDetail({ item, onBack }: JobDetailProps) {
         )}
       </section>
 
-      <section className="mt-6">
+      <section className="mt-7">
         <h3 className="case-heading">Skills you match</h3>
         {item.matched_skills.length > 0 ? (
           <p className="mt-2 text-[13px] text-muted">
@@ -120,7 +122,7 @@ export function JobDetail({ item, onBack }: JobDetailProps) {
         )}
       </section>
 
-      <section className="mt-6">
+      <section className="mt-7">
         <h3 className="case-heading">Role details</h3>
         <dl className="case-ledger mt-2">
           <div>
@@ -140,7 +142,7 @@ export function JobDetail({ item, onBack }: JobDetailProps) {
         href={job.url}
         target="_blank"
         rel="noreferrer"
-        className="mt-7 inline-flex items-center gap-1.5 border border-brass px-3 py-1.5 text-[12px] transition-colors hover:bg-brass hover:text-desk"
+        className="mt-8 inline-flex min-h-9 items-center gap-1.5 rounded-[2px] border border-accent px-3.5 py-2 text-[13px] text-accent-strong transition-colors hover:bg-accent hover:text-desk max-md:min-h-11"
       >
         Open original posting
         <ExternalIcon className="h-3.5 w-3.5" />

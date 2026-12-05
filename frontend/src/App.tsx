@@ -194,9 +194,12 @@ export function App() {
                 }`}
                 aria-labelledby="shortlist-heading"
               >
+                <p className="font-data text-[10.5px] tracking-[0.04em] text-faint">
+                  Ranked shortlist
+                </p>
                 <h1
                   id="shortlist-heading"
-                  className="font-display text-2xl leading-tight"
+                  className="mt-2 break-words font-display text-[32px] leading-[1.08] tracking-[-0.02em]"
                 >
                   Shortlist for {resume.profile.name.split(' ')[0]}
                 </h1>
@@ -242,19 +245,25 @@ export function App() {
               </section>
 
               <section
-                className={`case-pane px-5 py-6${
+                className={`case-pane p-4 md:p-6 lg:px-6 lg:py-8${
                   !isWide && !selectedItem ? ' hidden' : ''
                 }`}
               >
                 {selectedItem ? (
                   <JobDetail
+                    key={selectedItem.job.id}
                     item={selectedItem}
                     onBack={!isWide ? backToShortlist : undefined}
                   />
                 ) : (
-                  <p className="text-[13px] text-faint">
-                    Select a role from the shortlist.
-                  </p>
+                  <div className="pt-2">
+                    <p className="font-display text-[24px] leading-tight text-muted">
+                      Select a role
+                    </p>
+                    <p className="mt-2 text-[13px] text-faint">
+                      Choose an opening from the shortlist to see why it fits.
+                    </p>
+                  </div>
                 )}
               </section>
             </div>
@@ -268,7 +277,7 @@ export function App() {
 
               {resumeQuery.isError &&
               !(resumeQuery.error instanceof ApiError) ? (
-                <p role="alert" className="text-rust">
+                <p role="alert" className="text-danger">
                   Could not open your candidate file. Please retry.
                 </p>
               ) : null}
@@ -276,7 +285,7 @@ export function App() {
               {resumeQuery.isError &&
               resumeQuery.error instanceof ApiError &&
               resumeQuery.error.status !== 404 ? (
-                <p role="alert" className="text-rust">
+                <p role="alert" className="text-danger">
                   {resumeQuery.error.detail}
                 </p>
               ) : null}
@@ -289,7 +298,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => resumeQuery.refetch()}
-                  className="mt-3 border border-line-strong px-3 py-1.5 text-[12px] text-ink transition-colors hover:border-brass hover:text-brass-strong"
+                  className="mt-3 border border-line-strong px-3 py-1.5 text-[12px] text-ink transition-colors hover:border-accent hover:text-accent-strong"
                 >
                   Retry
                 </button>
